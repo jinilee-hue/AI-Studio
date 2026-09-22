@@ -358,6 +358,174 @@
   .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) { .roster-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Cover art was re-exported (Story Studio BI + spring loop), so the logo no
+   longer needs the old Figma nudge. Zero the right margin to sit on the stage's
+   true centre, and trim the width so it does not crowd the cards below. */
+/* Re-exported BI (images/Story-Studio_bi.png): 1286x744 canvas with the
+   artwork inset 35px on every side. Width is set on the canvas, so it is
+   scaled by 1286/1216 to leave the artwork itself at 470u. */
+.wl-logo {
+  width: calc(550 * var(--u));
+  margin-right: 0;
+  /* Lifted 20u off the shared rule's position and the same 20u handed back
+     below it: the stack is centred as a whole, so moving the space rather than
+     removing it keeps the cards and Start button exactly where they were and
+     only the title rises - clear of the light rays coming off the book. */
+  margin-top: calc(-20 * var(--u));
+  margin-bottom: calc(53 * var(--u));
+  max-width: 76vw;
+  filter:
+    drop-shadow(0 0 calc(8 * var(--u)) rgba(255, 255, 255, .85))
+    drop-shadow(0 calc(4 * var(--u)) calc(18 * var(--u)) rgba(255, 226, 150, .55));
+}
+/* The stage fallback still pointed at the old cover still. */
+.welcome-stage {
+  background-image: url("images/spring_start.webp");
+}
+
+/* Cover chip + mute used to wear the old violet glass. Restate them in the
+   spring palette: cream sky, gold trim like the book, periwinkle lettering. */
+[data-screen="welcome"] .wl-chip--ai {
+  background-image: none;
+  background: rgba(255, 255, 255, .18);
+  border: 0;
+  border-radius: 999px;
+  padding-left: calc(44 * var(--u));
+  color: rgba(255, 255, 255, .78);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+[data-screen="welcome"] .wl-chip--ai::before {
+  content: "";
+  position: absolute;
+  left: calc(12 * var(--u));
+  top: 50%;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  transform: translateY(-50%);
+  background: url("assets/intro/chip-star.png") center / contain no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(255, 210, 100, .55));
+}
+[data-screen="welcome"] .bgm-toggle.is-on-cover {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .18);
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+[data-screen="welcome"] .bgm-toggle.is-on-cover .ico {
+  filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 255, 255, .35));
+}
+[data-screen="welcome"] .bgm-toggle.is-on-cover .ico [fill^="url("] { fill: rgba(255,255,255,.88); }
+[data-screen="welcome"] .bgm-toggle.is-on-cover .ico [stroke^="url("],
+[data-screen="welcome"] .bgm-toggle.is-on-cover .ico [stroke="#5634C0"] { stroke: rgba(255,255,255,.88); }
+[data-screen="welcome"] .bgm-toggle.is-on-cover:hover {
+  background: rgba(255, 255, 255, .28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+.bgm-dock { position: relative; }
+.bgm-dock.is-on-cover {
+  position: absolute;
+  top: calc(23 * var(--u));
+  right: calc(24 * var(--u));
+  z-index: 6;
+}
+.bgm-toggle { border-radius: 50%; }
+.bgm-vol {
+  --vol-len: 88px;
+  --vol-thick: 6px;
+  --vol-pad: 16px;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: calc(var(--vol-len) + var(--vol-pad) * 2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .46);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 22px rgba(40, 80, 130, .16);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-6px);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease),
+              visibility var(--dur-2) var(--ease);
+}
+.bgm-dock.is-open .bgm-vol {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.bgm-vol-track {
+  position: relative;
+  width: var(--vol-thick);
+  height: var(--vol-len);
+  flex: none;
+}
+.bgm-vol-slider {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--vol-len);
+  height: var(--vol-thick);
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  transform-origin: center;
+  background: rgba(255, 255, 255, .32);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+.bgm-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(40, 70, 120, .28);
+}
+.bgm-vol-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(40, 70, 120, .28);
+}
+[data-screen="welcome"] .bgm-vol {
+  --vol-len: calc(88 * var(--u));
+  --vol-thick: calc(6 * var(--u));
+  --vol-pad: calc(16 * var(--u));
+  width: calc(48 * var(--u));
+  top: calc(100% + 8 * var(--u));
+}
+[data-screen="welcome"] .bgm-vol-slider::-webkit-slider-thumb,
+[data-screen="welcome"] .bgm-vol-slider::-moz-range-thumb {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgm-vol { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -371,10 +539,18 @@
       <span id="lessonTag" class="lesson-tag">Class 1 &middot; Picture Maker</span>
       <!-- The music runs through a whole lesson, so the way to stop it belongs
            in the bar that is always there - beside Close, not inside a screen. -->
-      <button class="icon-btn bgm-toggle" type="button" data-bgm-toggle
-              aria-pressed="false" aria-label="Mute background music">
-        <span aria-hidden="true" data-icon="speaker"></span>
-      </button>
+      <div class="bgm-dock">
+        <button class="icon-btn bgm-toggle" type="button" data-bgm-toggle
+                aria-pressed="false" aria-expanded="false" aria-label="Background music volume">
+          <span aria-hidden="true" data-icon="speaker"></span>
+        </button>
+        <div class="bgm-vol">
+          <div class="bgm-vol-track">
+            <input class="bgm-vol-slider" type="range" min="0" max="100" step="1" value="100"
+                   aria-label="Background music volume">
+          </div>
+        </div>
+      </div>
       <button id="closeBtn" class="icon-btn" type="button" aria-label="Close and return to the start">
         <span aria-hidden="true" data-icon="close"></span>
       </button>
@@ -388,21 +564,29 @@
         <!-- The cover is a loop now. Muted and playsinline so it autoplays on a
              tablet; the still stays as the poster and as the fallback if the
              video cannot run. -->
-        <video class="wl-bg" src="assets/intro/intro.mp4" poster="assets/intro/bg.jpg"
+        <video class="wl-bg" src="images/spring.mp4" poster="images/spring_start.webp"
                autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <!-- The cover runs full bleed with the top bar hidden, so the music it
              starts needs its own way off the screen it started on. Same control
              as the bar's, same state - whichever one is on screen. -->
-        <button class="icon-btn bgm-toggle is-on-cover" type="button" data-bgm-toggle
-                aria-pressed="false" aria-label="Mute background music">
-          <span aria-hidden="true" data-icon="speaker"></span>
-        </button>
+        <div class="bgm-dock is-on-cover">
+          <button class="icon-btn bgm-toggle is-on-cover" type="button" data-bgm-toggle
+                  aria-pressed="false" aria-expanded="false" aria-label="Background music volume">
+            <span aria-hidden="true" data-icon="speaker"></span>
+          </button>
+          <div class="bgm-vol">
+            <div class="bgm-vol-track">
+              <input class="bgm-vol-slider" type="range" min="0" max="100" step="1" value="100"
+                     aria-label="Background music volume">
+            </div>
+          </div>
+        </div>
         <!-- Chips, logo, cards and CTA are separate elements now, so copy,
              state and interaction are editable without re-exporting art. -->
         <div class="wl-chip wl-chip--ai">AI Powered Creativity</div>
 
-        <img class="wl-logo" src="assets/intro/bi.png"
-             alt="Wonder Story Lab — AI Story Creator" draggable="false">
+        <img class="wl-logo" src="images/Story-Studio_bi.png"
+             alt="Story Studio — AI Story Creator" draggable="false">
 
         <div class="wl-cards" role="group" aria-label="Choose what to make">
           <button class="wl-card" type="button" data-intro-choice="imageMaker" aria-pressed="false">
@@ -602,15 +786,24 @@ function escapeHtml(value) {
    inside the same section so the music never restarts mid-lesson.
    ======================================================================== */
 const BGM_VOLUME = 0.2;
+/* The cover loop's own audio, baked out of spring.mp4 as a seamless 8.6s file.
+   It rides under the cover BGM rather than replacing it: the video element has
+   to stay muted or autoplay is refused, so the spring ambience plays as its own
+   track. Measured at -21.1 LUFS against the BGM's -15.7, so 0.22 lands it just
+   below the music instead of fighting it. */
+const AMBIENCE_VOLUME = 0.22;
 const BGM_FADE_MS = 850;
 const BGM_STORAGE_KEY = "wonderStoryLabBgmMuted";
+const BGM_LEVEL_KEY = "wonderStoryLabBgmLevel";
 /* The intro carries the cover track; from the roster on it is class time. */
 const classActivityScreens = new Set(["roster", "results", "studentDetail"]);
 
 let bgmTracks = null;
+let ambienceTrack = null;
 let bgmActiveTrackName = null;
 let bgmUnlocked = false;
 let bgmMuted = false;
+let bgmLevel = 1;
 const bgmFadeFrames = new Map();
 
 function readSavedBgmMuted() {
@@ -621,6 +814,25 @@ function readSavedBgmMuted() {
 function saveBgmMuted() {
   try { localStorage.setItem(BGM_STORAGE_KEY, String(bgmMuted)); }
   catch (error) { console.warn("BGM mute preference could not be saved.", error); }
+}
+
+function readSavedBgmLevel() {
+  if (readSavedBgmMuted()) return 0;
+  try {
+    const raw = localStorage.getItem(BGM_LEVEL_KEY);
+    if (raw == null || raw === "") return 1;
+    const value = Number(raw);
+    return Number.isFinite(value) ? clampVolume(value) : 1;
+  } catch (error) { return 1; }
+}
+
+function saveBgmLevel() {
+  try { localStorage.setItem(BGM_LEVEL_KEY, String(bgmLevel)); }
+  catch (error) { console.warn("BGM volume preference could not be saved.", error); }
+}
+
+function mixVolume(base) {
+  return clampVolume(base * bgmLevel);
 }
 
 function getBgmTrackName(screenName) {
@@ -641,7 +853,24 @@ function updateBgmToggle() {
       host.dataset.iconHydrated = "1";
     }
     button.setAttribute("aria-pressed", String(bgmMuted));
-    button.setAttribute("aria-label", bgmMuted ? "Unmute background music" : "Mute background music");
+    button.setAttribute("aria-label", bgmMuted ? "Unmute background music" : "Background music volume");
+  });
+  updateBgmSliders();
+}
+
+function updateBgmSliders() {
+  const value = String(Math.round(bgmLevel * 100));
+  document.querySelectorAll(".bgm-vol-slider").forEach((slider) => {
+    slider.value = value;
+    slider.style.background =
+      `linear-gradient(90deg, rgba(255,255,255,.95) ${value}%, rgba(255,255,255,.28) ${value}%)`;
+  });
+}
+
+function closeBgmVolume() {
+  document.querySelectorAll(".bgm-dock").forEach((dock) => {
+    dock.classList.remove("is-open");
+    dock.querySelector("[data-bgm-toggle]")?.setAttribute("aria-expanded", "false");
   });
 }
 
@@ -689,8 +918,21 @@ function playBgmAudio(audio) {
 
 function canPlayBgm() { return bgmUnlocked && !bgmMuted && !document.hidden; }
 
+/* The ambience belongs to the cover screen only - it is that video's own sound,
+   so it leaves when the video does. Same mute button, same fades. */
+function syncAmbienceForScreen(screenName, immediate = false) {
+  if (!ambienceTrack) return;
+  if (screenName === "welcome" && canPlayBgm()) {
+    if (ambienceTrack.paused) { ambienceTrack.volume = 0; playBgmAudio(ambienceTrack); }
+    fadeBgmAudio(ambienceTrack, mixVolume(AMBIENCE_VOLUME), immediate ? 0 : BGM_FADE_MS);
+  } else {
+    fadeBgmAudio(ambienceTrack, 0, immediate ? 0 : BGM_FADE_MS, true);
+  }
+}
+
 function syncBgmForScreen(screenName, immediate = false) {
   if (!bgmTracks) return;
+  syncAmbienceForScreen(screenName, immediate);
   const nextTrackName = getBgmTrackName(screenName);
   const previousTrack = bgmActiveTrackName ? bgmTracks[bgmActiveTrackName] : null;
   const nextTrack = nextTrackName ? bgmTracks[nextTrackName] : null;
@@ -699,8 +941,8 @@ function syncBgmForScreen(screenName, immediate = false) {
     if (!nextTrack) return;
     if (canPlayBgm()) {
       playBgmAudio(nextTrack);
-      if (Math.abs(nextTrack.volume - BGM_VOLUME) >= 0.002) {
-        fadeBgmAudio(nextTrack, BGM_VOLUME, immediate ? 0 : BGM_FADE_MS);
+      if (Math.abs(nextTrack.volume - mixVolume(BGM_VOLUME)) >= 0.002) {
+        fadeBgmAudio(nextTrack, mixVolume(BGM_VOLUME), immediate ? 0 : BGM_FADE_MS);
       }
     } else if (bgmMuted) {
       fadeBgmAudio(nextTrack, 0, immediate ? 0 : 300, true);
@@ -714,13 +956,16 @@ function syncBgmForScreen(screenName, immediate = false) {
   if (nextTrack && canPlayBgm()) {
     if (nextTrack.paused) nextTrack.volume = 0;
     playBgmAudio(nextTrack);
-    fadeBgmAudio(nextTrack, BGM_VOLUME, immediate ? 0 : BGM_FADE_MS);
+    fadeBgmAudio(nextTrack, mixVolume(BGM_VOLUME), immediate ? 0 : BGM_FADE_MS);
   }
 }
 
 function setBgmMuted(muted) {
   bgmMuted = Boolean(muted);
+  if (bgmMuted) bgmLevel = 0;
+  else if (bgmLevel <= 0.001) bgmLevel = 1;
   saveBgmMuted();
+  saveBgmLevel();
   updateBgmToggle();
 
   /* Silence first, fade second. The fade runs on animation frames, which a
@@ -728,9 +973,31 @@ function setBgmMuted(muted) {
      would otherwise leave the music playing. Muting the element takes effect
      on the spot and does not depend on a frame arriving. */
   Object.values(bgmTracks || {}).forEach((audio) => { audio.muted = bgmMuted; });
+  if (ambienceTrack) ambienceTrack.muted = bgmMuted;
 
-  if (bgmMuted) Object.values(bgmTracks || {}).forEach((audio) => fadeBgmAudio(audio, 0, 300, true));
+  if (bgmMuted) {
+    Object.values(bgmTracks || {}).forEach((audio) => fadeBgmAudio(audio, 0, 300, true));
+    if (ambienceTrack) fadeBgmAudio(ambienceTrack, 0, 300, true);
+  }
   else syncBgmForScreen(currentScreen);
+}
+
+function setBgmLevel(level) {
+  bgmLevel = clampVolume(level);
+  bgmMuted = bgmLevel <= 0.001;
+  saveBgmLevel();
+  saveBgmMuted();
+  updateBgmToggle();
+
+  Object.values(bgmTracks || {}).forEach((audio) => { audio.muted = bgmMuted; });
+  if (ambienceTrack) ambienceTrack.muted = bgmMuted;
+
+  if (bgmMuted) {
+    Object.values(bgmTracks || {}).forEach((audio) => fadeBgmAudio(audio, 0, 80, true));
+    if (ambienceTrack) fadeBgmAudio(ambienceTrack, 0, 80, true);
+    return;
+  }
+  syncBgmForScreen(currentScreen, true);
 }
 
 function unlockBgm() {
@@ -752,18 +1019,31 @@ function initializeBgmSystem() {
     audio.addEventListener("error", () => console.warn(`Could not load ${name} BGM.`, audio.error));
   });
 
+  ambienceTrack = new Audio("images/spring_ambience.m4a");
+  ambienceTrack.loop = true;
+  ambienceTrack.preload = "auto";
+  ambienceTrack.volume = 0;
+  ambienceTrack.addEventListener("error", () => console.warn("Could not load cover ambience.", ambienceTrack.error));
+
   bgmMuted = readSavedBgmMuted();
+  bgmLevel = readSavedBgmLevel();
+  bgmMuted = bgmLevel <= 0.001;
   updateBgmToggle();
 
   bgmActiveTrackName = getBgmTrackName(currentScreen);
   if (!bgmMuted && !document.hidden) {
     const openingTrack = bgmTracks[bgmActiveTrackName];
     if (openingTrack) {
-      openingTrack.volume = BGM_VOLUME;
+      openingTrack.volume = mixVolume(BGM_VOLUME);
       const autoplayPromise = openingTrack.play();
       if (autoplayPromise?.then) {
         autoplayPromise.then(() => { bgmUnlocked = true; }).catch(() => { openingTrack.volume = 0; });
       }
+    }
+    if (currentScreen === "welcome") {
+      ambienceTrack.volume = mixVolume(AMBIENCE_VOLUME);
+      const ambiencePromise = ambienceTrack.play();
+      if (ambiencePromise?.catch) ambiencePromise.catch(() => { ambienceTrack.volume = 0; });
     }
   }
 
@@ -771,15 +1051,39 @@ function initializeBgmSystem() {
   document.addEventListener("click", unlockBgm, { capture: true, once: true });
 
   els.bgmToggles.forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
       bgmUnlocked = true;
-      setBgmMuted(!bgmMuted);
+      const dock = button.closest(".bgm-dock");
+      const willOpen = !dock?.classList.contains("is-open");
+      closeBgmVolume();
+      if (dock && willOpen) {
+        dock.classList.add("is-open");
+        button.setAttribute("aria-expanded", "true");
+      }
     });
+  });
+
+  document.querySelectorAll(".bgm-vol-slider").forEach((slider) => {
+    slider.addEventListener("input", () => {
+      bgmUnlocked = true;
+      setBgmLevel(Number(slider.value) / 100);
+    });
+    slider.addEventListener("pointerdown", (event) => event.stopPropagation());
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target.closest(".bgm-dock")) return;
+    closeBgmVolume();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeBgmVolume();
   });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       Object.values(bgmTracks).forEach((audio) => { cancelBgmFade(audio); audio.pause(); });
+      if (ambienceTrack) { cancelBgmFade(ambienceTrack); ambienceTrack.pause(); }
       return;
     }
     syncBgmForScreen(currentScreen);
@@ -794,6 +1098,7 @@ function showScreen(screenName) {
     screen.classList.toggle("on", screen.dataset.screen === screenName);
   });
   els.app.classList.toggle("is-immersive", immersiveScreens.has(screenName));
+  closeBgmVolume();
   /* The mode belongs to the screen, not to the session. */
   if (screenName !== "results") { state.picking = false; state.picked = new Set(); }
   syncBgmForScreen(screenName);

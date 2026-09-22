@@ -36,3 +36,10 @@ style.css
 # exports
 *.zip
 story-cards*.pdf
+
+# 커버 영상·스틸 원본(레포에는 경량본만 올린다)
+images/_source/
+images/*_end.png
+images/*_start.png
+images/owl_loading.zip
+images/Story Studio_bi.png
