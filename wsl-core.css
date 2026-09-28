@@ -254,11 +254,13 @@
      CHROME (--fs-micro / --fs-sm) is navigation and teacher-facing chrome.
      CHILD  (--fs-body and up) is anything a 7-year-old has to read or tap;
      early-reader guidance puts that floor at 18px, and --fs-read carries the
-     text the child wrote themselves, which is the whole point of the lesson. */
+     text the child wrote themselves, which is the whole point of the lesson -
+     so it is the one step that was raised again on the classroom's own report
+     that the sentences were reading small on a tablet at desk distance. */
   --fs-micro: clamp(14px, .22vw + 13px, 15px);
   --fs-sm:    clamp(17px, .30vw + 15px, 19px);
   --fs-body:  clamp(21px, .42vw + 18px, 24px);
-  --fs-read:  clamp(24px, .55vw + 20px, 28px);
+  --fs-read:  clamp(27px, .70vw + 22px, 33px);
   --fs-lg:    clamp(23px, .45vw + 20px, 26px);
   --fs-h3:    clamp(22px, .55vw + 18px, 26px);
   --fs-h2:    clamp(26px, .90vw + 19px, 34px);
@@ -609,6 +611,26 @@ ul { list-style: none; }
   transform: translateX(-50%);
 }
 .screen-head-copy { min-width: 0; text-align: center; }
+/* The instruction leads with one picture, the same on every screen: a lamp for
+   "here is what to do". Varying it per screen turned the mark into a second
+   thing to read - a child who has learned the lamp stops decoding it and goes
+   straight to the words. */
+.screen-head h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  margin-bottom: 4px;
+}
+.screen-head h1 .ico,
+.screen-head h1 [data-icon] {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  /* Optical, not geometric: the glyphs sit slightly high against a cap-height
+     line of text. */
+  transform: translateY(.04em);
+}
 .eyebrow {
   display: inline-block;
   margin-bottom: 6px;
@@ -618,7 +640,6 @@ ul { list-style: none; }
   text-transform: uppercase;
   color: var(--brand);
 }
-.screen-head h1 { margin-bottom: 4px; }
 .lede { font-size: var(--fs-body); color: var(--ink-2); max-width: 62ch;
   max-width: 56ch;
   margin-inline: auto;
@@ -1637,20 +1658,32 @@ ul { list-style: none; }
   gap: var(--s-5);
   min-height: 0;
   height: 100%;
-  align-items: stretch;
+  /* Centred, not stretched: the cards are square now, so a stretched row would
+     only put the same white margin back inside the card. */
+  align-items: center;
+  justify-items: center;
 }
+/* The card is the picture's frame, so it is square too - stretched to fill the
+   row it left a tall white margin above and below the picture it holds.
+   Width-led with a viewport cap rather than height-led: Safari will not resolve
+   a width back out of aspect-ratio, so a height here collapses the card. */
 .base-scene-grid .scene-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  justify-content: center;
+  align-self: center;
+  width: min(100%, 56vh);
+  height: auto;
   min-height: 0;
   padding: 12px;
 }
-/* Picture fills leftover height so both cards match the aside. */
+/* Square, sized off the card it fills. */
 .base-scene-grid .scene-art {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
   min-height: 0;
-  aspect-ratio: auto;
+  aspect-ratio: 1 / 1;
 }
 .base-scene-grid .scene-meta { flex: none; }
 
@@ -1842,6 +1875,10 @@ ul { list-style: none; }
   gap: var(--s-5);
   flex: 1 1 auto;
   min-height: 0;
+  /* Centred, not stretched: the slots are square now, so stretching the row
+     would put the tall dashed box straight back. */
+  align-items: center;
+  justify-items: center;
   padding-top: 22px;   /* room for the numbered tab overhang */
 }
 /* On Finalize the grid is the whole page, and .screen-body is a block, so flex
@@ -1864,11 +1901,18 @@ ul { list-style: none; }
 .screen-body > .slot-grid {
   padding-block: calc((var(--tray-h) + var(--s-5) + 22px) / 2);
 }
+/* The slot is the picture's frame, so it is square too: a stretched slot left a
+   tall dashed box around a square drop target. Width-led with a viewport cap,
+   the way the observe cards are - Safari will not derive a width back out of
+   aspect-ratio. */
 .slot {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-self: center;
+  justify-self: center;
   gap: 10px;
+  width: min(100%, 44vh);
   padding: 12px;
   background: var(--glass);
   backdrop-filter: var(--blur);
@@ -1923,9 +1967,11 @@ ul { list-style: none; }
 }
 .slot .scene-art,
 .slot .slot-empty {
-  flex: 1 1 auto;
-  min-height: 130px;
-  aspect-ratio: auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
 }
 
 .slot-empty {
@@ -2056,10 +2102,14 @@ ul { list-style: none; }
 }
 .ai-actions .btn [data-icon] { display: grid; place-items: center; flex: none; }
 .ai-actions .btn .ico { width: 34px; height: 34px; }
+/* The circle takes the same glyph size as the labelled buttons it sits with -
+   .round-btn's own 30px is set for the smaller speech-sheet row. */
+.ai-actions .round-btn .ico { width: 34px; height: 34px; }
 .ai-actions {
   display: flex;
   flex: none;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: clamp(10px, 1vw, 16px);
 }
@@ -2379,11 +2429,12 @@ ul { list-style: none; }
 }
 /* An explicit height, matching Finalize: with align-items:start the row is
    content-sized, so a flexible height had nothing to grow into and collapsed to
-   the 120px floor. */
+   the 120px floor. Square, like every other picture in the app. */
 .storyboard-row .scene-art {
   flex: none;
   height: var(--thumb-h);
-  aspect-ratio: auto;
+  aspect-ratio: 1 / 1;
+  width: auto;
 }
 .celebrate-banner {
   display: inline-flex;
@@ -2686,7 +2737,7 @@ ul { list-style: none; }
 .story-card-head .btn { margin-left: auto; }
 
 .story-scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.story-scenes .scene-art { aspect-ratio: 4 / 3; border-radius: var(--r-sm); }
+.story-scenes .scene-art { aspect-ratio: 1 / 1; border-radius: var(--r-sm); }
 .story-paragraph {
   padding: 14px 18px;
   border-radius: var(--r-md);
@@ -2772,7 +2823,8 @@ ul { list-style: none; }
 .present-copy h2 { color: #fff; }
 .present-copy .eyebrow { color: #C6B4FF; }
 .present-paragraph {
-  font-size: clamp(16px, .8vw + 13px, 22px);
+  /* The child's own sentence, read aloud to a class from across the room. */
+  font-size: clamp(22px, 1.1vw + 16px, 30px);
   line-height: 1.8;
   color: rgba(255,255,255,.92);
   font-weight: 600;
@@ -3047,6 +3099,28 @@ ul { list-style: none; }
   gap: clamp(20px, 2.8vh, 34px);
   width: min(600px, 100%);
 }
+/* Picture left, voice right. Speaking about a picture is looking at it and
+   talking at the same time, so the two sit side by side rather than the mic
+   pushing the picture up out of the way. The sheet widens to carry the pair;
+   with no picture (nothing drawn yet) it falls back to the single column. */
+.speech-pane:has(.speak-scene:not([hidden])) {
+  grid-template-columns: auto minmax(0, 1fr);
+  /* Top-aligned, not centred: the sentence frame is meant to start on the same
+     line as the picture, which is what makes the two columns read as one row
+     rather than two things that happen to be beside each other. */
+  align-items: start;
+  justify-items: stretch;
+  column-gap: clamp(20px, 3vw, 40px);
+  width: min(940px, 100%);
+}
+/* The voice column is its own stack, so the gaps inside it are set here rather
+   than inherited from the sheet's much airier single-column spacing. */
+.speak-voice {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.4vh, 16px);
+  min-width: 0;
+}
 .speech-pane[hidden] { display: none; }
 
 /* The status line is the mic's caption, so it stays with the mic while the rest
@@ -3055,6 +3129,12 @@ ul { list-style: none; }
 /* Cancel and Done are a decision, not part of the mic cluster. */
 .speech-pane .modal-actions { margin-top: clamp(6px, 1.6vh, 20px); }
 .speech-pane .sentence-frame { padding: var(--frame-pad, clamp(20px, 2.4vh, 28px)) 24px; }
+/* Beside a picture the column is half as wide and the whole stack has to clear
+   the sheet's own buttons, so the caption sits tight under the mic and the
+   sentence frame stops being a tall band. */
+.speak-voice .mic-status { margin-top: calc(-1 * clamp(4px, .8vh, 10px)); }
+.speak-voice .modal-actions { margin-top: clamp(2px, .8vh, 10px); }
+.speak-voice .sentence-frame { padding: clamp(14px, 1.8vh, 20px) 20px; }
 
 .type-actions {
   display: flex;
@@ -3422,16 +3502,15 @@ ul { list-style: none; }
   .observe-aside { flex-direction: row; flex-wrap: wrap; align-items: start; }
   .observe-block { flex: 1 1 260px; }
   .mascot-note { flex: 1 1 100%; margin-top: 0; }
-  .base-scene-grid .scene-art { aspect-ratio: 16 / 10; }
+  /* Square here too: a short screen is not a reason for the two pictures to
+     change shape mid-lesson. They keep the ratio and give up size instead. */
+  .base-scene-grid .scene-art { flex: 1 1 auto; min-height: 110px; }
 
-  .base-scene-grid .scene-art { flex: 1 1 auto; aspect-ratio: auto; min-height: 110px; }
-
-  /* Square slots read better than tall crops and free up vertical room. */
   /* Sequence packs its slots under the tray; Finalize has the screen to itself, so
      its cards stay centred. */
   .slot-grid { align-content: start; }
   .screen-body > .slot-grid { align-content: center; }
-  .slot .scene-art, .slot .slot-empty { flex: none; aspect-ratio: 1 / 1; min-height: 0; }
+  .slot .scene-art, .slot .slot-empty { flex: none; min-height: 0; }
 
   /* Trim the AI Maker so both panels fit a 768 x 1024 tablet without scrolling. */
   .screen-inner { gap: var(--s-2); padding-top: 8px; }
@@ -3567,12 +3646,21 @@ ul { list-style: none; }
   width: 100%;
   height: 100%;
   min-height: 0;
+  /* A stage the picture is centred on, so a square can sit in a row that is not
+     square without either side of it collapsing. */
+  display: grid;
+  place-items: center;
 }
+/* Square: height drives the box and the width follows it. Sizing off the width
+   instead let a wide row compute a height taller than the row, and max-height
+   then clamped the height while Chrome kept the width - the stretch this is
+   meant to avoid. */
 .write-scene .scene-art {
-  width: 100%;
   height: 100%;
+  width: auto;
+  max-width: 100%;
   min-height: 0;
-  aspect-ratio: auto;
+  aspect-ratio: 1 / 1;
   /* A step tighter than the card it sits in, so the two curves nest. */
   border-radius: var(--r-md);
   overflow: hidden;
@@ -3710,10 +3798,13 @@ ul { list-style: none; }
    height taller than the row it sits in. */
 .tell-scene {
   display: grid;
+  place-items: center;
   margin: 0;
+  /* The frame is the picture: a square mount for a square picture, rather than
+     a padded box that ends up taller than what it holds. */
   height: clamp(140px, 25vh, 250px);
   width: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   padding: 10px;
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -3721,12 +3812,60 @@ ul { list-style: none; }
   box-shadow: var(--sh-2);
 }
 .tell-scene .scene-art {
-  height: 100%;
   width: 100%;
+  height: 100%;
   min-height: 0;
-  aspect-ratio: auto;
+  aspect-ratio: 1 / 1;
   border-radius: var(--r-sm);
   overflow: hidden;
+}
+/* --- the picture, while the sentence is being said ------------------------ */
+/* Its own column beside the microphone, so it can be looked at while the
+   sentence is spoken. Width-led: an explicit column width with the square
+   derived from it. Doing it the other way round - a height on the mount and
+   width:auto on the picture - collapsed to nothing in Safari, which does not
+   resolve a width back out of aspect-ratio the way Chrome does.
+   The mount carries no frame of its own: the white surround belongs to each
+   picture, so the frame is square because the picture is. */
+.speak-scene {
+  display: grid;
+  grid-auto-flow: row;
+  place-items: center;
+  gap: 12px;
+  margin: 0;
+  width: clamp(200px, 32vw, 380px);
+}
+/* Two pictures could share the column, though only Class 2's single scene uses
+   this today - stacked, so the column keeps the sheet's buttons on screen. */
+.speak-scene.is-pair { width: clamp(150px, 21vw, 260px); }
+.speak-scene[hidden] { display: none; }
+.speak-scene .scene-art {
+  /* box-sizing is border-box, so the padding comes out of the square rather
+     than adding to it - the frame stays 1:1 and the picture inside it is the
+     square minus the surround. */
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+}
+/* The picture sits inside the frame's padding rather than on top of it: laid
+   out normally, width/height 100% means 100% of the content box, which is the
+   square minus the white surround. Positioned absolutely it was measured
+   against the padding box instead and hung 7px past the right and bottom. */
+.speak-scene .scene-art > img {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: var(--r-sm);
 }
 /* The verdict is the owl talking, not a system message - the same guide who
    greets them at the start of the lesson says whether the sentence landed. */
@@ -3864,8 +4003,14 @@ ul { list-style: none; }
    printed cards rather than three cropped images. */
 .final-scene {
   display: grid;
+  place-items: center;
   margin: 0;
+  /* Square mount for a square picture: with only a height the white surround
+     stayed the shape of the row and the picture sat in a letterbox. */
   height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
   min-height: 0;
   padding: 8px;
   background: var(--surface);
@@ -3874,10 +4019,10 @@ ul { list-style: none; }
   box-shadow: var(--sh-1);
 }
 .final-scene .scene-art {
-  width: 100%;
   height: 100%;
+  width: 100%;
   min-height: 0;
-  aspect-ratio: auto;
+  aspect-ratio: 1 / 1;
   border-radius: var(--r-md);
   overflow: hidden;
   background: var(--surface-3);
@@ -3970,6 +4115,9 @@ ul { list-style: none; }
   gap: 10px;
   min-height: 38px;
 }
+/* Hides a control that the markup also marks [hidden] - the button rules set
+   display, which beats the attribute's own default styling. */
+.btn.is-away { display: none; }
 /* The AI half is labelled by the button that made it, not by a second heading -
    the child reads "Magic" and knows which press this text came from. */
 .magic-tag {
@@ -4018,22 +4166,51 @@ ul { list-style: none; }
   align-content: center;
   justify-items: center;
 }
+/* The wait has a face now: an owl who works while the child waits. Magic can
+   take a few seconds and a ring alone reads as "stuck" to a seven-year-old, so
+   the delivered 36-frame sheet runs as a sprite - 6 by 6, stepped, no video and
+   no JS tick. The sprite itself is defined once, near the picture loader. */
+.story-lines.is-loading {
+  /* While the owl is up, the box is a stage, not a scroller: left scrolling it
+     would park the bird above the visible edge and show only the caption. */
+  overflow: hidden;
+  place-content: center;
+}
 .story-loading {
   display: grid;
   justify-items: center;
-  gap: 14px;
-  padding: 8px 0;
+  align-content: center;
+  gap: 8px;
+  padding: 4px 0;
 }
+/* The wait has a face now: an owl who works while the child waits. A ring alone
+   reads as "stuck" to a seven-year-old, so the delivered 36-frame sheet runs as
+   a sprite - 6 by 6, stepped, no video and no JS tick. Magic's retelling uses
+   it; making a picture keeps its ring, which sits inside the picture frame the
+   drawing is about to fill. */
 .story-spinner {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 4px solid #C6D3F1;
-  border-top-color: #2E6BE0;
-  animation: storySpin 800ms linear infinite;
+  /* One frame's worth of window onto a sheet six frames wide, so the sheet is
+     600% of the window. The frame is half the delivered 322x248, and shrinks
+     with the box on a short screen. */
+  width: min(161px, 42vh);
+  aspect-ratio: 161 / 124;
+  background: url("images/owl-loading.webp") 0 0 / 600% 600% no-repeat;
+  /* 36 frames at the sheet's own 64ms: the columns run while the rows advance a
+     step at a time, which walks the sheet left-to-right, top-to-bottom.
+     A per-cent background-position is a fraction of (box - sheet), not of the
+     box, so one frame is 20% and the six-frame sweep ends at 120% - not 600%,
+     which would land far off the sheet and paint nothing. */
+  animation:
+    owlLoadCols 384ms steps(6) infinite,
+    owlLoadRows 2304ms steps(6) infinite;
 }
-@keyframes storySpin {
-  to { transform: rotate(360deg); }
+@keyframes owlLoadCols {
+  from { background-position-x: 0%; }
+  to   { background-position-x: 120%; }
+}
+@keyframes owlLoadRows {
+  from { background-position-y: 0%; }
+  to   { background-position-y: 120%; }
 }
 .story-loading-say {
   font-family: var(--font-body);
@@ -4050,12 +4227,25 @@ ul { list-style: none; }
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+/* The words Magic changed, marked the way a highlighter marks paper: one flat
+   translucent yellow laid over the text, nothing else. No gradient, no shadow,
+   no underline - a real pen leaves a single wash of colour, and the extra
+   decoration was reading as an error mark rather than "look here". */
+.ai-changed {
+  background: rgba(255, 233, 130, .62);
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 2px;
+  box-shadow: none;
+  text-decoration: none;
+}
+/* The sprite is the only thing moving in a box that is otherwise empty, so a
+   still frame reads as a failed image rather than a pause. It breathes instead
+   of flapping when motion is turned down. */
 @media (prefers-reduced-motion: reduce) {
   .story-lines p.is-fresh,
   .story-col.is-ai,
   .btn.is-working .ico { animation: none; }
-  /* A still ring reads as nothing, so the spinner keeps moving - slowly, and by
-     fading rather than turning. */
   .story-spinner { animation: storyPulse 1.4s ease-in-out infinite; }
   @keyframes storyPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 }

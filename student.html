@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wonder Story Lab - Student</title>
-<link rel="stylesheet" href="wsl-core.css?v=11">
+<link rel="stylesheet" href="wsl-core.css?v=40">
 <style>
 /* The student view has no chrome: the lesson owns the whole screen, and the only
    close button in the product is the one on the speech sheet. */
@@ -50,7 +50,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Look closely at the two pictures.</h1>
+            <h1><span data-icon="bulb"></span>Look closely at the two pictures.</h1>
           </div>
         </header>
 
@@ -110,7 +110,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Tap pictures to place them in order.</h1>
+            <h1><span data-icon="bulb"></span>Tap pictures to place them in order.</h1>
           </div>
         </header>
 
@@ -145,7 +145,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Tap each part to add your idea.</h1>
+            <h1><span data-icon="bulb"></span>Tap each part to add your idea.</h1>
           </div>
         </header>
 
@@ -194,7 +194,7 @@
           </div>
           <button class="btn ghost" type="button" data-go="firstSequence"><span data-icon="chevronLeft"></span> Back</button>
           <div class="foot-actions">
-            <button id="goAiSceneBtn" class="btn primary" type="button" disabled>Generate Picture <span data-icon="chevronRight"></span></button>
+            <button id="goAiSceneBtn" class="btn primary" type="button" disabled>My Picture <span data-icon="chevronRight"></span></button>
           </div>
         </div>
       </footer>
@@ -206,7 +206,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1 id="aiSceneTitle">Your picture is ready</h1>
+            <h1 id="aiSceneTitle"><span data-icon="bulb"></span>Your picture is ready</h1>
           </div>
         </header>
 
@@ -216,8 +216,8 @@
       </div>
       <footer class="screen-foot">
         <div class="screen-foot-inner">
-          <div class="steps" aria-label="Step 3 of 4: Generate">
-            <span class="steps-label">Generate</span>
+          <div class="steps" aria-label="Step 3 of 4: My Picture">
+            <span class="steps-label">My Picture</span>
             <span class="step-dot done"></span>
             <span class="step-dot done"></span>
             <span class="step-dot on"></span>
@@ -236,7 +236,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Tap pictures to place them in order.</h1>
+            <h1><span data-icon="bulb"></span>Tap pictures to place them in order.</h1>
           </div>
         </header>
 
@@ -246,8 +246,8 @@
       </div>
       <footer class="screen-foot">
         <div class="screen-foot-inner">
-          <div class="steps" aria-label="Step 4 of 4: Finalize">
-            <span class="steps-label">Finalize story</span>
+          <div class="steps" aria-label="Step 4 of 4: Finish story">
+            <span class="steps-label">Finish story</span>
             <span class="step-dot done"></span>
             <span class="step-dot done"></span>
             <span class="step-dot done"></span>
@@ -285,7 +285,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Look at the picture. Tell your story.</h1>
+            <h1><span data-icon="bulb"></span>Look at the picture. Tell your story.</h1>
           </div>
         </header>
 
@@ -327,7 +327,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>Check your final story.</h1>
+            <h1><span data-icon="bulb"></span>Check your final story.</h1>
           </div>
         </header>
 
@@ -364,6 +364,10 @@
           <div class="foot-actions">
             <button id="magicBtn" class="btn blue" type="button"><span data-icon="wand"></span> Magic</button>
             <button id="submitStoryBtn" class="btn primary" type="button">Submit <span data-icon="chevronRight"></span></button>
+            <!-- Takes over once the story is in. Submitting leaves every other
+                 control disabled on purpose - the story is final - so without
+                 this the screen has no way out at all. -->
+            <button id="afterSubmitBtn" class="btn primary is-away" type="button" hidden>Next <span data-icon="chevronRight"></span></button>
           </div>
         </div>
       </footer>
@@ -381,6 +385,12 @@
               <p class="celebrate-bubble" role="status">You did it!</p>
             </div>
             <h1 class="celebrate-title">Story finished.<br>Get ready to share your story.</h1>
+            <!-- The same forward button Class 1's celebration carries: without
+                 it this screen is where the lesson stops, with the library one
+                 tap away and no way to reach it. -->
+            <button class="btn primary celebrate-go" type="button" data-go="portfolio">
+              My Story Library <span data-icon="chevronRight"></span>
+            </button>
           </div>
         </div>
       </div>
@@ -391,7 +401,7 @@
       <div class="screen-inner">
         <header class="screen-head">
           <div class="screen-head-copy">
-            <h1>My story library</h1>
+            <h1><span data-icon="bulb"></span>My story library</h1>
           </div>
         </header>
 
@@ -472,6 +482,11 @@
            and a second design for the same job would only be one more thing to
            learn. What the AI makes of it goes in the status line. -->
       <div class="speech-pane" data-pane="speak">
+        <!-- The picture the sentence is about, while the sentence is being said.
+             Speaking to a blank sheet made the child look up at the board
+             instead of at their own scene. -->
+        <figure id="tellStorySpeakScene" class="speak-scene"></figure>
+        <div class="speak-voice">
         <div class="sentence-field">
           <span class="sentence-field-icon" aria-hidden="true" data-icon="keyboard"></span>
           <div id="tellStoryFrame" class="sentence-frame"></div>
@@ -493,6 +508,7 @@
           </button>
           <button id="cancelStoryBtn" class="btn ghost" type="button">Cancel</button>
           <button id="reviewStoryBtn" class="btn primary" type="button" disabled>Done</button>
+        </div>
         </div>
       </div>
 
@@ -533,7 +549,10 @@
       </button>
       <h2 id="componentSpeechTitle">What happens in your picture?</h2>
 
-      <!-- Speaking. The sentence frame is where the child sees what was heard. -->
+      <!-- Speaking. The sentence frame is where the child sees what was heard.
+           No picture here: this sheet asks about a drawing that does not exist
+           yet - the child is inventing one, and the base scenes are on the page
+           behind the sheet. Class 2's sheet is the one that shows the scene. -->
       <div class="speech-pane" data-pane="speak">
         <div class="sentence-field">
           <span class="sentence-field-icon" aria-hidden="true" data-icon="keyboard"></span>
@@ -573,7 +592,7 @@
 
 </div>
 
-<script src="wsl-icons.js?v=11"></script>
+<script src="wsl-icons.js?v=14"></script>
 <script>
 /* =============================================================================
    WONDER STORY LAB — application logic
@@ -668,6 +687,10 @@ const state = {
   aiGenerating: false,
   aiGenerationVersion: 0,
   lastAiPrompt: "",
+  /* The drawing Undo goes back to, and the version that made it. Null when
+     there is nothing to undo - the first drawing, or after an undo. */
+  aiPreviousSceneId: null,
+  aiPreviousVersion: 0,
   componentResponses: { who: "", where: "", happen: "", when: "", feel: "" },
   activeComponent: null,
   storyOrderSaved: false,
@@ -707,6 +730,7 @@ const els = {
   tellStoryModal: document.querySelector("#tellStoryModal"),
   tellStoryTitle: document.querySelector("#tellStoryTitle"),
   tellStoryScene: document.querySelector("#tellStoryScene"),
+  tellStorySpeakScene: document.querySelector("#tellStorySpeakScene"),
   tellStoryVerdict: document.querySelector("#tellStoryVerdict"),
   tellStoryHeard: document.querySelector("#tellStoryHeard"),
   cancelStoryBtn: document.querySelector("#cancelStoryBtn"),
@@ -728,6 +752,7 @@ const els = {
   magicBtn: document.querySelector("#magicBtn"),
   reviewEditBtn: document.querySelector("#reviewEditBtn"),
   submitStoryBtn: document.querySelector("#submitStoryBtn"),
+  afterSubmitBtn: document.querySelector("#afterSubmitBtn"),
   starField: document.querySelector("#starField"),
   portfolioContent: document.querySelector("#portfolioContent"),
   presentationCount: document.querySelector("#presentationCount"),
@@ -1456,11 +1481,14 @@ function renderAiOptions() {
   const hasScene = Boolean(state.aiOptionsGenerated && state.selectedAiSceneId);
 
   /* The heading is the status line, so it cannot claim the scene is ready while
-     it is still being drawn. */
+     it is still being drawn. Written as markup, not text: the instruction icon
+     lives inside the heading and textContent would wipe it on every render. */
   if (els.aiSceneTitle) {
-    els.aiSceneTitle.textContent = state.aiGenerating
+    const headingSay = state.aiGenerating
       ? "Making your picture"
       : hasScene ? "Your picture is ready" : "Let's make your picture";
+    els.aiSceneTitle.innerHTML = `<span data-icon="bulb"></span>${headingSay}`;
+    hydrateIcons(els.aiSceneTitle);
   }
 
   if (state.aiGenerating) {
@@ -1493,17 +1521,31 @@ function renderAiOptions() {
       </div>`;
   } else {
     const scene = getScene(state.selectedAiSceneId);
+    /* Undo is only offered once there is something to go back to - a second
+       drawing or later. It hands back the picture the child had before they
+       pressed Try again, for the case they liked the old one better.
+       A circle with no label: the two buttons beside it name the two things
+       this page does, and a third word would read as a third choice rather
+       than the way back out of one. */
+    const undoBtn = state.aiPreviousSceneId
+      ? `<button id="undoAiBtn" class="round-btn" type="button"
+                 aria-label="Undo - go back to the last picture"
+                 title="Go back to the last picture">
+           <span aria-hidden="true" data-icon="undo"></span>
+         </button>`
+      : "";
     els.aiOptions.innerHTML = `
       <div class="result-frame is-filled" role="img" aria-label="${escapeHtml(scene.name)}">
         ${sceneImageMarkup(scene)}
       </div>
       <div class="ai-actions">
-        <button id="regenerateAiBtn" class="btn mint" type="button">
-          <span aria-hidden="true" data-icon="wand"></span> Try again
-        </button>
         <button id="editPromptBtn" class="btn rose" type="button">
           <span aria-hidden="true" data-icon="pencil"></span> Edit prompt
         </button>
+        <button id="regenerateAiBtn" class="btn mint" type="button">
+          <span aria-hidden="true" data-icon="wand"></span> Try again
+        </button>
+        ${undoBtn}
       </div>`;
   }
 
@@ -1520,11 +1562,24 @@ function generateSingleAiScene(isRegeneration = false) {
   if (state.aiGenerating) return;
 
   if (!isRegeneration) {
-    state.lastAiPrompt = buildAiScenePrompt();
-    state.aiGenerationVersion = 0;
-  } else {
-    state.aiGenerationVersion += 1;
+    /* Coming from the prompt page. The same answers draw the same picture: a
+       child who goes back to look at their words and returns without changing
+       one should find their drawing where they left it, not a new one. */
+    const prompt = buildAiScenePrompt();
+    if (state.aiOptionsGenerated && prompt === state.lastAiPrompt) return;
+    state.lastAiPrompt = prompt;
   }
+  /* Different words, different picture - so the draw counter runs on whether a
+     drawing happened at all, rather than restarting with each new prompt.
+     PROTOTYPE: the real call draws from the prompt; here the counter is what
+     stands in for "these words produced this picture". */
+  state.aiGenerationVersion = state.aiOptionsGenerated
+    ? state.aiGenerationVersion + 1
+    : 0;
+
+  /* Whatever is on screen is what Undo goes back to. */
+  state.aiPreviousSceneId = state.aiOptionsGenerated ? state.selectedAiSceneId : null;
+  state.aiPreviousVersion = state.aiGenerationVersion - 1;
 
   /* TODO: replace the timeout with the real image-generation API call, and
      surface a retry on failure. Nothing else needs changing: the ring loops on
@@ -1540,6 +1595,17 @@ function generateSingleAiScene(isRegeneration = false) {
     state.aiGenerating = false;
     renderAll();
   }, AI_DRAW_MS);
+}
+
+/* One step back, not a history: the child wanted the picture they just had, and
+   a stack of them would be a list to manage rather than a way out. Undoing
+   clears itself, so the button leaves once it has done its job. */
+function undoAiScene() {
+  if (state.aiGenerating || !state.aiPreviousSceneId) return;
+  state.selectedAiSceneId = state.aiPreviousSceneId;
+  state.aiGenerationVersion = Math.max(0, state.aiPreviousVersion);
+  state.aiPreviousSceneId = null;
+  renderAll();
 }
 
 function renderFinalRearrange() {
@@ -1715,6 +1781,7 @@ function openTellStory(index, trigger) {
   clearVoiceClip();
   els.tellStoryInput.value = state.tellStory.heard;
   renderTellStory();
+  paintSpeakScene(els.tellStorySpeakScene, getSelectedWriterScene());
   setTellStoryStatus("ready");
   els.tellStoryModal.hidden = false;
   hydrateIcons();
@@ -1771,6 +1838,19 @@ const TELL_OUTCOMES = {
   here:  { line: "Here is your sentence!", sentence: true, canUse: true },
   retry: { line: "Look at the picture and say it again.", sentence: false, canUse: false }
 };
+
+/* The picture a sentence is about, shown on the Class 2 sheet while the
+   sentence is being spoken. Empty scene, empty figure: a mount with nothing in
+   it would only take room the microphone needs. */
+function paintSpeakScene(figure, scene) {
+  if (!figure) return;
+  const scenes = (Array.isArray(scene) ? scene : [scene]).filter(Boolean);
+  if (!scenes.length) { figure.innerHTML = ""; figure.hidden = true; return; }
+  figure.hidden = false;
+  figure.classList.toggle("is-pair", scenes.length > 1);
+  figure.innerHTML = scenes.map((one) => sceneArt(one)).join("");
+  hydrateIcons(figure);
+}
 
 function renderTellStoryConfirm() {
   const scene = getSelectedWriterScene();
@@ -2397,12 +2477,82 @@ function markClipped(box) {
   box.classList.toggle("is-clipped", box.scrollHeight - box.clientHeight > 4);
 }
 
+/* --- what Magic changed -------------------------------------------------- */
+/* The retelling is only useful if the child can see what moved. Marking the
+   whole paragraph as "new" says nothing; marking the words that are actually
+   different turns it into something to read against their own sentence.
+   A word-level longest-common-subsequence: the words both versions share stay
+   plain, and anything Magic added or rewrote is wrapped. */
+function diffStoryWords(before, after) {
+  const source = String(before || "").trim().split(/(\s+)/).filter((part) => part.length);
+  const result = String(after || "").trim().split(/(\s+)/).filter((part) => part.length);
+  /* Compared on the word alone: "snowman." and "snowman," are the same word
+     wearing different punctuation, and marking one because of a comma would
+     point at the wrong thing. */
+  const key = (word) => word.toLowerCase().replace(/[^\w'-]/g, "");
+
+  const rows = source.length + 1;
+  const cols = result.length + 1;
+  const table = new Uint16Array(rows * cols);
+  for (let i = source.length - 1; i >= 0; i -= 1) {
+    for (let j = result.length - 1; j >= 0; j -= 1) {
+      table[i * cols + j] = key(source[i]) && key(source[i]) === key(result[j])
+        ? table[(i + 1) * cols + (j + 1)] + 1
+        : Math.max(table[(i + 1) * cols + j], table[i * cols + (j + 1)]);
+    }
+  }
+
+  const pieces = [];
+  let i = 0;
+  let j = 0;
+  while (i < source.length && j < result.length) {
+    if (key(source[i]) && key(source[i]) === key(result[j])) {
+      pieces.push({ text: result[j], changed: false });
+      i += 1;
+      j += 1;
+    } else if (table[(i + 1) * cols + j] >= table[i * cols + (j + 1)]) {
+      i += 1;                                   /* dropped by Magic */
+    } else {
+      pieces.push({ text: result[j], changed: true });
+      j += 1;
+    }
+  }
+  while (j < result.length) {
+    pieces.push({ text: result[j], changed: true });
+    j += 1;
+  }
+  return pieces;
+}
+
+/* Whitespace between two marked words joins the mark, so a changed phrase reads
+   as one highlight rather than a row of separately boxed words. */
+function markChangedWords(before, after) {
+  const pieces = diffStoryWords(before, after);
+  let out = "";
+  for (let index = 0; index < pieces.length; index += 1) {
+    const piece = pieces[index];
+    const isSpace = !piece.text.trim();
+    if (isSpace) {
+      const prev = pieces[index - 1];
+      const next = pieces[index + 1];
+      const between = prev?.changed && next?.changed;
+      out += between ? `<mark class="ai-changed">${piece.text}</mark>` : piece.text;
+      continue;
+    }
+    out += piece.changed
+      ? `<mark class="ai-changed">${escapeHtml(piece.text)}</mark>`
+      : escapeHtml(piece.text);
+  }
+  return out;
+}
+
 function renderAiStory() {
   if (!els.reviewAiParagraph) return;
   els.reviewAiParagraph.classList.remove("is-loading");
-  const enriched = enrichStoryText(getFinalParagraph(), state.aiStoryVariant);
+  const original = getFinalParagraph();
+  const enriched = enrichStoryText(original, state.aiStoryVariant);
   els.reviewAiParagraph.innerHTML = enriched
-    ? `<p class="is-fresh">${escapeHtml(enriched)}</p>`
+    ? `<p class="is-fresh">${markChangedWords(original, enriched)}</p>`
     : '<p class="story-lines-empty">The AI version appears once you have written your story.</p>';
   markClipped(els.reviewAiParagraph);
   markClipped(els.reviewParagraph);
@@ -2415,6 +2565,11 @@ const AI_LOADING_MARKUP = `
     <span class="story-spinner" aria-hidden="true"></span>
     <p class="story-loading-say">Magic is writing your story…</p>
   </div>`;
+
+/* One full turn of the owl (36 frames at 64ms) plus a beat. Cutting the wait
+   short left the bird frozen mid-turn, which reads as a picture that failed to
+   load rather than a character at work. */
+const MAGIC_WRITE_MS = 2400;
 
 /* Magic opens the second column the first time and rewrites it every time
    after - the button keeps working, so a retelling they do not like is one more
@@ -2442,7 +2597,7 @@ function runMagic() {
     els.magicBtn.disabled = false;
     els.magicBtn.classList.remove("is-working");
     renderAiStory();
-  }, 1100);
+  }, MAGIC_WRITE_MS);
 }
 
 /* Everything the child could still change goes quiet at once, so "Submitted" is
@@ -2457,7 +2612,19 @@ function setReviewSubmitted(submitted) {
   els.submitStoryBtn.disabled = submitted;
   els.reviewEditBtn.disabled = submitted;
   els.magicBtn.disabled = submitted || state.aiStoryBusy;
+  /* Magic steps aside once the story is in. Three buttons do not fit this
+     footer - the third pushes the row over the step pill in the middle - and a
+     dead button is the one worth losing. */
+  els.magicBtn.classList.toggle("is-away", submitted);
+  /* The one live control left after submitting. Everything else goes quiet, so
+     this is what carries the child on to the celebration. `hidden` alone loses
+     to the button's own display rule, so the class does the hiding. */
+  if (els.afterSubmitBtn) {
+    els.afterSubmitBtn.hidden = !submitted;
+    els.afterSubmitBtn.classList.toggle("is-away", !submitted);
+  }
   hydrateIcons(els.submitStoryBtn);
+  hydrateIcons(els.afterSubmitBtn);
 }
 
 function getFinalParagraph() {
@@ -2655,6 +2822,8 @@ function resetStory() {
   state.aiGenerating = false;
   state.aiGenerationVersion = 0;
   state.lastAiPrompt = "";
+  state.aiPreviousSceneId = null;
+  state.aiPreviousVersion = 0;
   state.componentResponses = { who: "", where: "", happen: "", when: "", feel: "" };
   state.activeComponent = null;
   state.storyOrderSaved = false;
@@ -2699,15 +2868,16 @@ document.addEventListener("click", (event) => {
   /* --- Class 1 --- */
   if (target.id === "goAiMakerBtn") { showScreen("aiMaker"); return; }
   if (target.id === "goAiSceneBtn") {
-    /* The button says Generate, so it generates - the child should not have to
-       ask for the same thing twice. An existing scene is left alone; the
-       drawing page has its own "Try again". */
+    /* The button says My Picture, so it draws one - the child should not have
+       to ask for the same thing twice. Coming back with the same answers keeps
+       the picture that is already there; generateSingleAiScene checks that. */
     if (target.disabled) return;
     showScreen("aiScene");
-    if (!state.aiOptionsGenerated) generateSingleAiScene();
+    generateSingleAiScene();
     return;
   }
   if (target.id === "regenerateAiBtn") { generateSingleAiScene(true); return; }
+  if (target.id === "undoAiBtn") { undoAiScene(); return; }
   if (target.id === "editPromptBtn") { showScreen("aiMaker"); return; }
 
   if (target.id === "useSceneBtn") {
@@ -2790,6 +2960,8 @@ document.addEventListener("click", (event) => {
     submitStory();
     return;
   }
+
+  if (target.id === "afterSubmitBtn") { showScreen("submitSuccess"); return; }
 
   if (target.id === "createAnotherBtn" || target.id === "portfolioNewBtn") { resetStory(); return; }
 

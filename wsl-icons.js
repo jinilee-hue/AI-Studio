@@ -100,6 +100,24 @@ const ICON_DRAW = {
       <path d="M19 12l12 12-12 12" fill="none" stroke="currentColor" stroke-width="8.4"
             stroke-linecap="round" stroke-linejoin="round"/>`;
   },
+  undo() {
+    /* The standard undo hook: a solid head pointing back the way you came, and
+       the stroke curling down and round behind it. Drawn as one stroke plus a
+       filled head so the head stays sharp at button size, and painted from the
+       brand gradient so it sits with the pencil and wand beside it. */
+    return `
+      <defs>
+        <linearGradient id="gUndo" x1="8" y1="10" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#9B7BF0"/><stop offset="1" stop-color="#5634C0"/>
+        </linearGradient>
+      </defs>
+      <path d="M18 17h8.5a10.5 10.5 0 0 1 0 21H22"
+            fill="none" stroke="url(#gUndo)" stroke-width="7.4" stroke-linecap="round"/>
+      <path d="M19.5 7 6.5 17l13 10Z" fill="url(#gUndo)"
+            stroke="url(#gUndo)" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M20 14.2h6.2" fill="none" stroke="#fff" stroke-width="2.1"
+            stroke-linecap="round" opacity=".32"/>`;
+  },
   arrowLeft() {
     /* Wider filled chevron with softer rounded tip + base corners. */
     return `
@@ -257,16 +275,22 @@ const ICON_DRAW = {
       <circle cx="41" cy="28" r="1.8" fill="#8ADBFF"/>`;
   },
   bulb() {
+    /* Warm glass, cool base: the screw cap was beige and brown, which read as a
+       stray colour next to every other icon's violet. Brand purple ties it to
+       the set and leaves the glow the only warm thing in the mark. */
     return `
       <defs>
         <linearGradient id="gBulb" x1="14" y1="4" x2="34" y2="36" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#FFF3A8"/><stop offset=".55" stop-color="#FFD24A"/><stop offset="1" stop-color="#F0A010"/>
         </linearGradient>
+        <linearGradient id="gBulbBase" x1="18" y1="30" x2="30" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#C9B4F8"/><stop offset="1" stop-color="#8B6BF0"/>
+        </linearGradient>
       </defs>
-      <ellipse cx="24" cy="43" rx="7" ry="2.2" fill="#F0A010" opacity=".18"/>
+      <ellipse cx="24" cy="43" rx="7" ry="2.2" fill="#6C4BD8" opacity=".18"/>
       <path d="M24 4.5c7.2 0 13 5.6 13 12.5 0 4.6-2.4 8.5-6.1 10.7l-.7 1.3h-12.4l-.7-1.3C13.4 25.5 11 21.6 11 17 11 10.1 16.8 4.5 24 4.5Z" fill="url(#gBulb)"/>
-      <path d="M18.8 30.2h10.4v3.2c0 1.2-.9 2.1-2.1 2.1h-6.2c-1.2 0-2.1-.9-2.1-2.1v-3.2Z" fill="#E8D4A8"/>
-      <rect x="19.4" y="35.2" width="9.2" height="3.2" rx="1.4" fill="#D4B88A"/>
+      <path d="M18.8 30.2h10.4v3.2c0 1.2-.9 2.1-2.1 2.1h-6.2c-1.2 0-2.1-.9-2.1-2.1v-3.2Z" fill="url(#gBulbBase)"/>
+      <rect x="19.4" y="35.2" width="9.2" height="3.2" rx="1.4" fill="#6C4BD8"/>
       <path d="M20 14.5c2.1-2.4 6.2-3.2 9.2-1.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
       <path d="M24 18.5v5.2M21.2 21.1h5.6" fill="none" stroke="#F08A00" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
   },

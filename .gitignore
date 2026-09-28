@@ -42,4 +42,7 @@ images/_source/
 images/*_end.png
 images/*_start.png
 images/owl_loading.zip
+# Unpacked owl frames: the 2.6MB source sheet tools/make-owl-sprite.py packs
+# into images/owl-loading.webp. Only the packed sprite is used at runtime.
+images/owl-loading/
 images/Story Studio_bi.png
