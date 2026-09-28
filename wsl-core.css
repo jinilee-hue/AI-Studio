@@ -1912,7 +1912,10 @@ ul { list-style: none; }
   align-self: center;
   justify-self: center;
   gap: 10px;
-  width: min(100%, 44vh);
+  /* 38vh, not 44: at 44 the square bottom lands on the footer buttons with
+     nothing between them, and a child dragging a picture into the last slot
+     is pressing right above Make My Picture. */
+  width: min(100%, 38vh);
   padding: 12px;
   background: var(--glass);
   backdrop-filter: var(--blur);
@@ -2959,13 +2962,17 @@ ul { list-style: none; }
 }
 .sentence-frame {
   width: 100%;
-  padding: 18px 20px;
+  padding: clamp(10px, 1.2vh, 14px) 20px;
   border-radius: var(--r-md);
   background: var(--surface-2);
   border: 2px dashed var(--brand-tint);
   font-family: var(--font-body);
-  font-size: var(--fs-lg);
+  /* The sentence the child is about to speak, so it reads at the same size as
+     the sentence they get back on Let's Check - the prompt and the answer are
+     the same words and should not change size between the two panes. */
+  font-size: clamp(24px, 2.3vw, 32px);
   font-weight: 700;
+  line-height: 1.25;
   color: var(--brand-deep);
 }
 
@@ -3120,6 +3127,12 @@ ul { list-style: none; }
   justify-items: center;
   gap: clamp(10px, 1.4vh, 16px);
   min-width: 0;
+  /* Matches the picture beside it and spreads the controls down that height.
+     Left at its natural height the column stopped short of the picture's
+     bottom edge, which read as the right half having been cut off rather than
+     as two columns of one view. */
+  align-self: stretch;
+  align-content: space-between;
 }
 .speech-pane[hidden] { display: none; }
 
@@ -3131,7 +3144,9 @@ ul { list-style: none; }
 .speech-pane .sentence-frame { padding: var(--frame-pad, clamp(20px, 2.4vh, 28px)) 24px; }
 /* Beside a picture the column is half as wide and the whole stack has to clear
    the sheet's own buttons, so the caption sits tight under the mic and the
-   sentence frame stops being a tall band. */
+   sentence frame stops being a tall band. The negative margin also survives
+   the column being stretched to the picture's height: the extra room opens
+   between the groups, not between the mic and its own caption. */
 .speak-voice .mic-status { margin-top: calc(-1 * clamp(4px, .8vh, 10px)); }
 .speak-voice .modal-actions { margin-top: clamp(2px, .8vh, 10px); }
 .speak-voice .sentence-frame { padding: clamp(14px, 1.8vh, 20px) 20px; }
@@ -3801,8 +3816,11 @@ ul { list-style: none; }
   place-items: center;
   margin: 0;
   /* The frame is the picture: a square mount for a square picture, rather than
-     a padded box that ends up taller than what it holds. */
-  height: clamp(140px, 25vh, 250px);
+     a padded box that ends up taller than what it holds. Sized off the sheet's
+     height because this pane is short - owl, sentence and two buttons - and at
+     25vh the picture the child is being asked about was the smallest thing on
+     screen with half the sheet left empty below it. */
+  height: clamp(200px, 38vh, 380px);
   width: auto;
   aspect-ratio: 1 / 1;
   padding: 10px;
@@ -3924,13 +3942,22 @@ ul { list-style: none; }
 /* The sentence itself, in the same box the answer sits in everywhere else. */
 .tell-heard {
   width: 100%;
-  padding: var(--frame-pad, clamp(20px, 2.4vh, 28px)) 24px;
+  /* Tighter top and bottom than the sheet's default frame padding: the text
+     inside grew, and padding scaled to the old size turned the box into a band
+     that pushed the buttons down. */
+  padding: clamp(10px, 1.2vh, 14px) 24px;
   border-radius: var(--r-md);
   background: var(--brand-soft);
   border: 2px solid var(--brand-tint);
   font-family: var(--font-body);
-  font-size: var(--fs-read);
+  /* The child's own words, read back for checking - the one thing on this pane
+     they have to weigh, so it is set above the reading size the story columns
+     use rather than level with the owl's line. */
+  font-size: clamp(26px, 2.6vw, 36px);
   font-weight: 700;
+  /* One tight line rather than the 1.5 the body text inherits - at this size
+     that multiplier adds 16px of air inside the box on its own. */
+  line-height: 1.25;
   color: var(--brand-deep);
   overflow-wrap: anywhere;
 }
@@ -4054,6 +4081,10 @@ ul { list-style: none; }
   align-content: start;
   gap: 8px;
   min-height: 0;
+  /* Vertical only. The paragraph breaks long words itself, so a sideways bar
+     here would only ever mean something has overflowed - hide it and let the
+     text wrap instead. */
+  overflow-x: hidden;
 }
 .story-lines p {
   font-family: var(--font-body);
@@ -4061,6 +4092,11 @@ ul { list-style: none; }
   font-weight: 600;
   line-height: 1.5;
   color: var(--ink);
+  /* A child holding a key down writes one word longer than the box. Break it
+     rather than scroll the story sideways - text that runs off the right edge
+     is text nobody reads, and the two columns have to stay comparable. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .story-lines-empty { color: var(--ink-3); }
 

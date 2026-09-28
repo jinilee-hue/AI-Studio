@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wonder Story Lab - Student</title>
-<link rel="stylesheet" href="wsl-core.css?v=40">
+<link rel="stylesheet" href="wsl-core.css?v=45">
 <style>
 /* The student view has no chrome: the lesson owns the whole screen, and the only
    close button in the product is the one on the speech sheet. */
@@ -313,7 +313,11 @@
             <span class="steps-label">Tell</span>
             <span class="step-dot on"></span><span class="step-dot"></span>
           </div>
-          <button class="btn ghost" type="button" data-go="class1Complete"><span data-icon="chevronLeft"></span> Back</button>
+          <!-- Back walks the story backwards before it leaves it: on the middle
+               or end part it steps to the part before, and only leaves the
+               screen from the first one. The child reads Back as "undo the last
+               step", and the last step was moving to this part. -->
+          <button id="writerBackBtn" class="btn ghost" type="button"><span data-icon="chevronLeft"></span> Back</button>
           <p id="sentenceProgress" class="visually-hidden" aria-live="polite"></p>
           <div class="foot-actions">
             <button id="nextSceneBtn" class="btn primary" type="button" disabled></button>
@@ -2940,6 +2944,18 @@ document.addEventListener("click", (event) => {
   if (target.id === "cancelStoryBtn") { closeTellStory(); return; }
   if (target.id === "typeStoryBtn") { showTellStoryPane("type"); return; }
   if (target.id === "speakStoryInsteadBtn") { showTellStoryPane("speak"); return; }
+
+  /* The mirror of nextSceneBtn: step back through the parts first, and leave
+     the screen only when there is no part behind this one. */
+  if (target.id === "writerBackBtn") {
+    if (state.selectedWriterScene > 0) {
+      state.selectedWriterScene -= 1;
+      renderStoryBuilder();
+    } else {
+      showScreen("class1Complete");
+    }
+    return;
+  }
 
   if (target.id === "nextSceneBtn") {
     const scenes = getFinalScenes();
