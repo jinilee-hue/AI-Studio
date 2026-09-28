@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wonder Story Lab</title>
-<link rel="stylesheet" href="wsl-core.css?v=11">
+<title>Story Studio</title>
+<link rel="stylesheet" href="wsl-core.css?v=45">
 <style>
 /* A way in, not a screen of the lesson - so it keeps to the design system's
    tokens and adds nothing to it. */
@@ -46,11 +46,74 @@
   box-shadow: var(--sh-1);
   text-decoration: none;
   transition: all var(--dur-2) var(--ease);
+  /* Grid items refuse to go below their content's width by default, which is
+     what pushed the season chips past this card's right edge. */
+  min-width: 0;
 }
 .home-card:hover {
   transform: translateY(-3px);
   border-color: var(--brand);
   box-shadow: var(--sh-2), 0 0 20px rgba(124, 91, 230, .18);
+}
+/* The teacher card holds its own links, so the card itself is a container and
+   the lift belongs to the part that is actually clickable. */
+.home-card.is-teacher:hover { transform: none; }
+.home-card.is-teacher:has(.home-card-main:hover) {
+  transform: translateY(-3px);
+  border-color: var(--brand);
+  box-shadow: var(--sh-2), 0 0 20px rgba(124, 91, 230, .18);
+}
+.home-card.is-teacher {
+  /* The season row belongs at the foot of the card, so the description above it
+     takes the slack rather than leaving a gap under the chips. */
+  grid-template-rows: 1fr auto;
+}
+.home-card-main {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-decoration: none;
+}
+/* Four covers of the same screen. Quiet chips rather than four more cards:
+   they are one destination seen in four coats, not four lessons. Two by two,
+   because four across this card's width clipped the longer names. */
+.home-seasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+  min-width: 0;
+}
+.home-seasons-label {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.home-season {
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: all var(--dur-1) var(--ease);
+}
+.home-season:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-deep);
 }
 .home-card-tag {
   font-family: var(--font-body);
@@ -100,17 +163,30 @@
 
 <main class="home">
   <header class="home-head">
-    <h1 class="home-title">Wonder Story Lab</h1>
+    <h1 class="home-title">Story Studio</h1>
     <p class="home-sub">An AI story-writing lesson for seven-year-olds &middot; ECP7 Unit 1 Lesson 10</p>
   </header>
 
   <div class="home-grid">
-    <a class="home-card" href="teacher.html">
-      <span class="home-card-tag">Teacher</span>
-      <span class="home-card-name">Teacher view</span>
-      <span class="home-card-note">Start a class, take attendance, read each child's finished
-        story, and save the story cards as PDFs.</span>
-    </a>
+    <div class="home-card is-teacher">
+      <a class="home-card-main" href="teacher.html">
+        <span class="home-card-tag">Teacher</span>
+        <span class="home-card-name">Teacher view</span>
+        <span class="home-card-note">Start a class, take attendance, read each child's finished
+          story, and save the story cards as PDFs.</span>
+      </a>
+      <!-- The cover exists four times over, one per season, and the only way to
+           reach the other three was to know the filenames. Links in their own
+           right rather than inside the card's link - an anchor cannot hold
+           another anchor, and each season is its own destination. -->
+      <div class="home-seasons">
+        <span class="home-seasons-label">Cover</span>
+        <a class="home-season" href="teacher.html">Spring</a>
+        <a class="home-season" href="teacher-summer.html">Summer</a>
+        <a class="home-season" href="teacher-fall.html">Autumn</a>
+        <a class="home-season" href="teacher-winter.html">Winter</a>
+      </div>
+    </div>
 
     <a class="home-card" href="student.html">
       <span class="home-card-tag">Class 1</span>
