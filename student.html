@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wonder Story Lab - Student</title>
-<link rel="stylesheet" href="wsl-core.css?v=45">
+<link rel="stylesheet" href="wsl-core.css?v=141">
 <style>
 /* The student view has no chrome: the lesson owns the whole screen, and the only
    close button in the product is the one on the speech sheet. */
@@ -23,6 +23,14 @@
     <!-- ================================================== 1. WELCOME ==== -->
     <section class="screen on" data-screen="welcome">
       <div class="screen-inner">
+        <!-- Whose session this is, named before the lesson starts. A child
+             opening a shared classroom tablet should see their own name on it
+             rather than take it on trust. Top left, so it does not share a
+             corner with Continue. -->
+        <div class="student-badge">
+          <span id="welcomeAvatar" class="student-badge-photo" aria-hidden="true"></span>
+          <span id="welcomeName" class="student-badge-name"></span>
+        </div>
         <div class="screen-body">
           <div class="celebrate">
             <div class="celebrate-say">
@@ -55,37 +63,10 @@
         </header>
 
         <div class="screen-body">
-          <div class="observe-layout">
-            <div id="baseSceneGrid" class="base-scene-grid"></div>
-
-            <aside class="observe-aside">
-              <!-- Outside the mission card, so the cards can move down without the
-                   owl following them. It lives in the gap above them. -->
-              <div class="owl-guide" id="owlGuide">
-                <p class="owl-toast" id="owlToast" role="status" aria-live="polite">Tap the questions and clues for ideas!</p>
-                <button class="owl-button" id="owlButton" type="button" aria-label="Show the tip again">
-                  <span class="owl-sprite" aria-hidden="true"></span>
-                </button>
-              </div>
-              <div class="observe-block observe-block--mission">
-                <h3>Observation Mission</h3>
-                <ul class="observe-list">
-                  <li><span aria-hidden="true" data-icon="eyes"></span> What do you see?</li>
-                  <li><span aria-hidden="true" data-icon="pin"></span> Where are they?</li>
-                  <li><span aria-hidden="true" data-icon="thought"></span> What is happening?</li>
-                </ul>
-              </div>
-              <div class="observe-block">
-                <h3>Story Clues</h3>
-                <div class="clue-chips">
-                  <span class="c-weather"><span aria-hidden="true" data-icon="weather"></span> Weather</span>
-                  <span class="c-character"><span aria-hidden="true" data-icon="who"></span> Character</span>
-                  <span class="c-place"><span aria-hidden="true" data-icon="place"></span> Place</span>
-                  <span class="c-problem"><span aria-hidden="true" data-icon="problem"></span> Problem</span>
-                </div>
-              </div>
-            </aside>
-          </div>
+          <!-- Two pictures and nothing else. The questions and clue chips that
+               used to sit beside them gave a child something to read instead of
+               something to look at, and this screen is the looking. -->
+          <div id="baseSceneGrid" class="base-scene-grid"></div>
         </div>
       </div>
       <footer class="screen-foot">
@@ -392,12 +373,120 @@
             <!-- The same forward button Class 1's celebration carries: without
                  it this screen is where the lesson stops, with the library one
                  tap away and no way to reach it. -->
-            <button class="btn primary celebrate-go" type="button" data-go="portfolio">
-              My Story Library <span data-icon="chevronRight"></span>
+            <!-- Practice comes straight after the celebration: the story is in,
+                 and saying it out loud is the next thing the lesson asks for. -->
+            <button class="btn primary celebrate-go" type="button" data-go="practiceIntro">
+              Start Practice <span data-icon="chevronRight"></span>
             </button>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ====================================== 10b. PRACTICE INTRO ======= -->
+    <!-- One page, read once, before any recording happens. Two numbered steps
+         and nothing else: a child about to speak needs to know what the two
+         buttons do, not a page of rules. -->
+    <section class="screen" data-screen="practiceIntro">
+      <div class="screen-inner">
+        <div class="screen-body">
+          <div class="practice-intro">
+            <span class="practice-intro-owl owl-sprite" aria-hidden="true"></span>
+            <h1 class="practice-intro-title">Practice one picture at a time!</h1>
+            <ol class="practice-steps">
+              <li class="practice-step is-record">
+                <span class="practice-step-num">1</span>
+                <span class="practice-step-icon" data-icon="mic" aria-hidden="true"></span>
+                <span class="practice-step-text">Record your sentence in a loud, clear voice.</span>
+              </li>
+              <li class="practice-step is-listen">
+                <span class="practice-step-num">2</span>
+                <span class="practice-step-icon" data-icon="speakerLight" aria-hidden="true"></span>
+                <span class="practice-step-text">Listen to your recording.</span>
+              </li>
+            </ol>
+            <button id="startPracticeBtn" class="btn primary celebrate-go" type="button">
+              Start Practice <span data-icon="chevronRight" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================== 10c. STORY PRACTICE ======= -->
+    <!-- One scene per spread, laid out as a picture book: the child is
+         rehearsing a story, not filling in a form. The mic and the listen
+         button sit on the page itself rather than in a sheet, so recording
+         never covers the picture being talked about. -->
+    <section class="screen" data-screen="storyPractice">
+      <div class="screen-inner">
+        <div class="screen-body">
+          <div class="practice-book">
+            <!-- The binding. The cream spread sits inside it, so a band of
+                 cover shows all the way round the pages the way it does on a
+                 hardback held open. -->
+            <div class="practice-cover">
+            <div class="practice-page">
+              <!-- Left leaf: the illustration, printed to the edges of its own
+                   page the way a picture book gives the art a whole side. -->
+              <figure id="practiceScene" class="practice-scene"></figure>
+              <!-- Right leaf: paper. The child's sentence, and under it the two
+                   controls - the page they read from, not a panel of chrome. -->
+              <div class="practice-leaf">
+                <p id="practiceSentence" class="practice-sentence"></p>
+                <div class="practice-tools">
+                  <button id="practiceMicBtn" class="practice-tool is-mic" type="button" aria-label="Record this page">
+                    <span data-icon="mic" aria-hidden="true"></span>
+                  </button>
+                  <button id="practiceListenBtn" class="practice-tool is-listen" type="button" aria-label="Listen to your recording" disabled>
+                    <span data-icon="speakerLight" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+              <!-- The leaves already turned, standing at the left fore-edge.
+                   They carry the pictures of the pages read so far, so the
+                   stack shows the story behind the child. Built by
+                   renderPractice: how many there are is where she has got to. -->
+              <div id="practiceStackPrev" class="practice-stack" aria-hidden="true"></div>
+              <!-- The shadow under the picture's half of the spread. A separate
+                   element because the two halves need different weights: the
+                   art is a printed plate and sits heavily, the facing paper
+                   barely lifts at all. -->
+              <div id="practiceFoot" class="practice-foot" aria-hidden="true"></div>
+              <!-- The folios belong to the book, not the page: the page clips
+                   its overflow to keep the art inside the paper, so anything
+                   hung off its edges was cut away. -->
+              <span id="practiceCount" class="practice-count" aria-live="polite"></span>
+              <span id="practiceCountEnd" class="practice-count is-end" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="screen-foot">
+        <div class="screen-foot-inner">
+          <div class="practice-nav">
+            <!-- The page turns, set either side of the progress dots: the pair
+                 of them plus the position between is one control, and at the
+                 book's outer edges they were a reach away from it. -->
+            <button id="practicePrevBtn" class="practice-turn is-prev" type="button" aria-label="Previous page">
+              <span data-icon="chevronLeft" aria-hidden="true"></span>
+            </button>
+            <div id="practiceSteps" class="steps" aria-label="Practice">
+              <span class="steps-label">Practice</span>
+              <!-- Filled in by renderPractice: one dot per page of the story. -->
+            </div>
+            <button id="practiceNextBtn" class="practice-turn is-next" type="button" aria-label="Next page">
+              <span data-icon="chevronRight" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="foot-actions">
+            <!-- Only on the last page, and the child may keep practising after
+                 sending it - being ready is not the end of being allowed. -->
+            <button id="practiceReadyBtn" class="btn primary is-away" type="button" hidden>I'm Ready! <span data-icon="check"></span></button>
+          </div>
+        </div>
+      </footer>
     </section>
 
     <!-- ================================================ 11. PORTFOLIO ==== -->
@@ -533,14 +622,26 @@
            written into the story. Nothing is saved until Use This. -->
       <div class="speech-pane is-confirm" data-pane="confirm" hidden>
         <figure id="tellStoryScene" class="tell-scene"></figure>
-        <div class="tell-say">
-          <span class="tell-owl owl-sprite" aria-hidden="true"></span>
-          <p id="tellStoryVerdict" class="tell-verdict" aria-live="polite"></p>
-        </div>
-        <p id="tellStoryHeard" class="tell-heard"></p>
-        <div class="modal-actions">
-          <button id="sayAgainBtn" class="btn ghost" type="button">Say Again</button>
-          <button id="useSentenceBtn" class="btn primary" type="button">Use This</button>
+        <!-- Verdict, sentence and the decision gathered into one column beside
+             the picture: the same shape as the speaking pane, so the picture
+             stays the same size and in the same place between the two. -->
+        <div class="tell-voice">
+          <div class="tell-say">
+            <span class="tell-owl owl-sprite" aria-hidden="true"></span>
+            <p id="tellStoryVerdict" class="tell-verdict" aria-live="polite"></p>
+          </div>
+          <p id="tellStoryHeard" class="tell-heard"></p>
+          <div class="modal-actions">
+            <button id="sayAgainBtn" class="btn ghost" type="button">Say Again</button>
+            <!-- Magic to tidy, Use This to keep what was said. Both are offered
+                 together: tidying is a suggestion, not a toll on the way out,
+                 and a child happy with their own words goes straight on. -->
+            <!-- Blue, like the Magic button on the writing screen: the same
+                 word doing the same thing should not change colour between
+                 screens. -->
+            <button id="tellMagicBtn" class="btn blue" type="button"><span data-icon="wand"></span> Magic</button>
+            <button id="useSentenceBtn" class="btn primary" type="button">Use This</button>
+          </div>
         </div>
       </div>
     </div>
@@ -596,7 +697,7 @@
 
 </div>
 
-<script src="wsl-icons.js?v=14"></script>
+<script src="wsl-icons.js?v=18"></script>
 <script>
 /* =============================================================================
    WONDER STORY LAB — application logic
@@ -607,7 +708,8 @@
 /* ------------------------------------------------------------------- DATA */
 const screenOrder = [
   "welcome", "baseScenes", "firstSequence", "aiMaker", "aiScene", "finalRearrange",
-  "class1Complete", "storyBuilder", "storyReview", "submitSuccess", "portfolio", "presentation"
+  "class1Complete", "storyBuilder", "storyReview", "submitSuccess",
+  "practiceIntro", "storyPractice", "portfolio", "presentation"
 ];
 
 /* Screens that hide the app chrome and run full bleed. */
@@ -684,7 +786,11 @@ let componentTrigger = null;
 let storyRecognition = null;
 
 const state = {
-  studentName: "Student A",
+  /* PROTOTYPE. The real build takes the signed-in child from the session; this
+     stands in for one so the welcome screen has a name and a face to show.
+     The tone is their colour on the teacher's roster. */
+  studentName: "Ella Lee",
+  studentTone: "#6FC7E8",
   storySlots: [null, null, null],
   selectedAiSceneId: null,
   aiOptionsGenerated: false,
@@ -695,6 +801,12 @@ const state = {
      there is nothing to undo - the first drawing, or after an undo. */
   aiPreviousSceneId: null,
   aiPreviousVersion: 0,
+  /* Rehearsal. One page per scene of the finished story; the recordings are the
+     child's own voice kept only for the length of the lesson, and readyAt marks
+     the moment they told the teacher they were ready. */
+  practiceIndex: 0,
+  practiceClips: {},
+  practiceReady: false,
   componentResponses: { who: "", where: "", happen: "", when: "", feel: "" },
   activeComponent: null,
   storyOrderSaved: false,
@@ -747,6 +859,7 @@ const els = {
   tellStoryInput: document.querySelector("#tellStoryInput"),
   typeStoryBtn: document.querySelector("#typeStoryBtn"),
   sayAgainBtn: document.querySelector("#sayAgainBtn"),
+  tellMagicBtn: document.querySelector("#tellMagicBtn"),
   useSentenceBtn: document.querySelector("#useSentenceBtn"),
   reviewScenes: document.querySelector("#reviewScenes"),
   reviewParagraph: document.querySelector("#reviewParagraph"),
@@ -757,6 +870,20 @@ const els = {
   reviewEditBtn: document.querySelector("#reviewEditBtn"),
   submitStoryBtn: document.querySelector("#submitStoryBtn"),
   afterSubmitBtn: document.querySelector("#afterSubmitBtn"),
+  welcomeAvatar: document.querySelector("#welcomeAvatar"),
+  welcomeName: document.querySelector("#welcomeName"),
+  startPracticeBtn: document.querySelector("#startPracticeBtn"),
+  practiceScene: document.querySelector("#practiceScene"),
+  practiceSentence: document.querySelector("#practiceSentence"),
+  practiceCount: document.querySelector("#practiceCount"),
+  practiceCountEnd: document.querySelector("#practiceCountEnd"),
+  practiceSteps: document.querySelector("#practiceSteps"),
+  practiceStackPrev: document.querySelector("#practiceStackPrev"),
+  practiceMicBtn: document.querySelector("#practiceMicBtn"),
+  practiceListenBtn: document.querySelector("#practiceListenBtn"),
+  practicePrevBtn: document.querySelector("#practicePrevBtn"),
+  practiceNextBtn: document.querySelector("#practiceNextBtn"),
+  practiceReadyBtn: document.querySelector("#practiceReadyBtn"),
   starField: document.querySelector("#starField"),
   portfolioContent: document.querySelector("#portfolioContent"),
   presentationCount: document.querySelector("#presentationCount"),
@@ -817,6 +944,12 @@ function playVeil(fromScreen, toScreen) {
 function showScreen(screenName) {
   if (!screenOrder.includes(screenName)) return;
   if (currentScreen === "storyBuilder" && screenName !== "storyBuilder") stopTellStoryRecognition();
+  /* A microphone left running on a screen the child has walked away from keeps
+     the recording light on and writes a take nobody asked for. */
+  if (currentScreen === "storyPractice" && screenName !== "storyPractice") {
+    if (isPracticeRecording()) stopPracticeRecording();
+    stopVoicePlayback();
+  }
 
   playVeil(currentScreen, screenName);
   currentScreen = screenName;
@@ -1779,7 +1912,12 @@ function openTellStory(index, trigger) {
     index,
     heard: ensureStorySentenceInputs(scene.id)[index] || "",
     saved: ensureStorySentenceInputs(scene.id)[index] || "",
-    outcome: "great"
+    outcome: "great",
+    /* The tidied version, once Magic has run on this take. Empty until then and
+       cleared by every new one, so the highlight never belongs to a sentence
+       the child has since replaced. */
+    magic: "",
+    magicBusy: false
   };
   tellStoryTrigger = trigger;
   clearVoiceClip();
@@ -1856,10 +1994,45 @@ function paintSpeakScene(figure, scene) {
   hydrateIcons(figure);
 }
 
+/* --- Magic on one sentence ------------------------------------------------ */
+/* PROTOTYPE. The real build sends the sentence to a model; this stands in for
+   it with the fixes a seven-year-old's spoken sentence actually needs - a
+   capital at the front, a full stop at the end, "i" written properly, and the
+   handful of spoken slips that reach the page as words. Deliberately small: the
+   point of the highlight is to show what changed, which only reads if most of
+   the sentence did not. */
+const TELL_MAGIC_FIXES = [
+  [/\bi\b/g, "I"],
+  [/\bim\b/gi, "I'm"],
+  [/\bdont\b/gi, "don't"],
+  [/\bcant\b/gi, "can't"],
+  [/\bits\s+a\b/gi, "it's a"],
+  [/\bgonna\b/gi, "going to"],
+  [/\bwanna\b/gi, "want to"],
+  [/\bkinda\b/gi, "kind of"],
+  [/\bcos\b/gi, "because"],
+  [/\bthx\b/gi, "thanks"],
+  [/\ba\s+(?=[aeiou])/gi, "an "],
+  [/\bvery\s+very\b/gi, "really"],
+  [/\bbig\s+big\b/gi, "huge"],
+  [/\band\s+and\b/gi, "and"],
+  [/\bthe\s+the\b/gi, "the"],
+  [/\s{2,}/g, " "]
+];
+
+function magicFixSentence(text) {
+  let out = String(text || "").trim();
+  if (!out) return "";
+  TELL_MAGIC_FIXES.forEach(([pattern, replacement]) => { out = out.replace(pattern, replacement); });
+  out = out.charAt(0).toUpperCase() + out.slice(1);
+  return normalizeStorySentence(out);
+}
+
 function renderTellStoryConfirm() {
   const scene = getSelectedWriterScene();
   if (!scene || !state.tellStory) return;
   const outcome = TELL_OUTCOMES[state.tellStory.outcome] || TELL_OUTCOMES.great;
+  const tidied = state.tellStory.magic;
 
   /* No number here: this pane is about one sentence, and the title above already
      names the scene it belongs to. */
@@ -1867,13 +2040,32 @@ function renderTellStoryConfirm() {
   /* One short line, always. The check's own report - "AI fixed: spelling,
      grammar, capital letter and period." - is a list for an adult; what a
      seven-year-old needs is to be told to look. */
-  els.tellStoryVerdict.textContent = outcome.line;
+  els.tellStoryVerdict.textContent = tidied ? "Here is your sentence, tidied up!" : outcome.line;
 
-  els.tellStoryHeard.textContent = state.tellStory.heard;
+  /* After Magic the sentence is shown with the changed words marked, so the
+     child can read their own words against the tidied ones. Wrapped in a span
+     either way: the box centres its contents, and loose text plus inline marks
+     would be centred as several items rather than one sentence. */
+  /* Before Magic the child sees what they actually said, not a quietly
+     corrected version of it - otherwise the fixes have already happened and
+     Magic appears to do nothing. */
+  els.tellStoryHeard.innerHTML = tidied
+    ? `<span class="tell-heard-line">${markChangedWords(state.tellStory.raw || state.tellStory.heard, tidied, true)}</span>`
+    : `<span class="tell-heard-line">${escapeHtml(state.tellStory.raw || state.tellStory.heard)}</span>`;
   els.tellStoryHeard.hidden = !outcome.sentence;
-  /* Nothing was caught, so there is nothing to keep - only another go. */
-  els.useSentenceBtn.hidden = !outcome.canUse;
+
+  /* Both offered at once: Magic to tidy, Use This to keep what was said. A
+     child who is happy with their own sentence should not have to run the
+     tidying first to get past this screen. Magic steps aside once it has run,
+     since there is nothing left for it to do. */
+  const canMagic = outcome.sentence && outcome.canUse && !tidied;
+  const canUse = outcome.canUse;
+  els.tellMagicBtn.hidden = !canMagic;
+  els.tellMagicBtn.classList.toggle("is-away", !canMagic);
+  els.useSentenceBtn.hidden = !canUse;
+  els.useSentenceBtn.classList.toggle("is-away", !canUse);
   hydrateIcons(els.tellStoryScene);
+  hydrateIcons(els.tellMagicBtn);
 }
 
 /* Whatever pane the words came from, they go to the same last look. */
@@ -2019,6 +2211,8 @@ let voiceRecorder = null;
 let voiceChunks = [];
 let voiceClipUrl = null;
 let voicePlayback = null;
+/* The frame loop driving the listen button's progress ring. */
+let practiceProgressFrame = 0;
 /* MediaRecorder hands back its last chunk and its stop asynchronously, and those
    handlers write the clip that everything else reads. Stamping each take and
    checking the stamp keeps a slow ending out of the sheet that opened after it -
@@ -2132,6 +2326,360 @@ function stopVoicePlayback() {
   if (voicePlayback) { voicePlayback.pause(); voicePlayback = null; }
   window.speechSynthesis?.cancel();
   els.replayVoiceBtns.forEach((button) => button.classList.remove("is-playing"));
+  els.practiceListenBtn?.classList.remove("is-playing");
+  /* The ring stops with the sound, and is cleared by the icon being redrawn. */
+  cancelAnimationFrame(practiceProgressFrame);
+  /* The listen button's icon follows the state, so it has to be redrawn when
+     play ends - by the clip finishing as well as by a press. */
+  if (els.practiceListenBtn) {
+    els.practiceListenBtn.innerHTML = '<span data-icon="speakerLight" aria-hidden="true"></span>';
+    hydrateIcons(els.practiceListenBtn);
+  }
+}
+
+/* --- Rehearsal ----------------------------------------------------------- */
+/* A second recorder, kept apart from the sheets': this one holds a clip per
+   page for as long as the lesson lasts, while the sheets' clip is a single
+   take that the next sentence replaces. Sharing one would have the child's
+   page-two voice erase page one. */
+let practiceRecorder = null;
+let practiceStream = null;
+let practiceChunks = [];
+let practiceTake = 0;
+
+function practicePages() {
+  return getFinalScenes().map((scene) => ({
+    scene,
+    sentence: (state.savedSentences[scene.id] || "").trim()
+  }));
+}
+
+function currentPracticeClip() {
+  const page = practicePages()[state.practiceIndex];
+  return page ? state.practiceClips[page.scene.id] : null;
+}
+
+function isPracticeRecording() {
+  return Boolean(practiceRecorder && practiceRecorder.state === "recording");
+}
+
+/* Pictures already in the browser's cache paint on the same frame they are
+   added; ones that are not arrive a beat after the page turns, which looked
+   like the art lagging behind the leaf. Decoding them once up front removes
+   the lag for every turn after it. */
+const practiceArtCache = new Map();
+function preloadPracticeArt() {
+  practicePages().forEach((page) => {
+    const src = page?.scene?.imageSrc;
+    if (!src || practiceArtCache.has(src)) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    practiceArtCache.set(src, img);
+  });
+}
+
+/* Paper tones for the stacked leaves, palest nearest the page: a sheet further
+   down the stack sits deeper in its own shadow. */
+const LEAF_TONE = ["#FDFCFF", "#F7F5FC", "#F1EEF9", "#EAE6F4"];
+
+function renderPractice() {
+  const pages = practicePages();
+  if (!pages.length) return;
+  preloadPracticeArt();
+  state.practiceIndex = Math.min(Math.max(state.practiceIndex, 0), pages.length - 1);
+  const page = pages[state.practiceIndex];
+  const last = state.practiceIndex === pages.length - 1;
+
+  /* Swap the source on the picture that is already there when there is one:
+     replacing the markup throws the decoded image away and the new one lands a
+     frame or two later, which is what made the art trail the page turn. */
+  const liveImg = els.practiceScene.querySelector("img.generated-scene-image");
+  const nextSrc = page.scene?.imageSrc;
+  if (liveImg && nextSrc) {
+    if (liveImg.getAttribute("src") !== nextSrc) {
+      liveImg.setAttribute("src", nextSrc);
+      liveImg.setAttribute("alt", page.scene.name ?? "");
+    }
+  } else {
+    els.practiceScene.innerHTML = sceneArt(page.scene);
+  }
+
+  els.practiceSentence.textContent = page.sentence;
+  /* The book's thickness either side: one leaf for every page turned, and one
+     for every page still to come. On the first spread the left side is flush
+     with the board - nothing has been turned yet - and the stack crosses to
+     the left as the child reads, the way a real book empties.
+     The right-hand leaves are blank paper, which is all a reader sees of pages
+     not yet reached; the left ones carry the pictures already read, and are
+     built as real elements below. */
+  const left = state.practiceIndex;
+  const right = pages.length - 1 - state.practiceIndex;
+  const cover = els.practiceScene?.closest(".practice-cover");
+  if (cover) {
+    cover.style.setProperty("--leaves-l", left);
+    cover.style.setProperty("--leaves-r", right);
+    const sheets = [];
+    /* Nearest leaf first so the one against the page sits on top. */
+    for (let i = 1; i <= right; i += 1) {
+      const d = `calc(var(--leaf-step) * ${i})`;
+      sheets.push(`${d} 0 0 -${i}px ${LEAF_TONE[Math.min(i - 1, LEAF_TONE.length - 1)]}`);
+      sheets.push(`calc(${d} + 2px) 0 3px -${i}px rgba(14, 6, 38, .16)`);
+    }
+    const pageEl = cover.querySelector(".practice-page");
+    if (pageEl) {
+      pageEl.style.boxShadow = [
+        /* The open page sits on top of everything behind it. Nearly black and
+           barely transparent, not tinted violet: a shadow in the book's own
+           hue came out lighter than the board it fell on, which reads as a
+           glow. Light at the foot - the page is lying on the stack, not
+           floating above it. */
+        "-3px 0 5px -2px rgba(14, 6, 38, .3)",
+        "-8px 1px 12px -6px rgba(14, 6, 38, .2)",
+        "3px 0 5px -2px rgba(14, 6, 38, .26)",
+        "8px 1px 12px -6px rgba(14, 6, 38, .16)",
+        "0 2px 4px -2px rgba(14, 6, 38, .12)",
+        "0 5px 10px -8px rgba(14, 6, 38, .08)",
+        ...sheets,
+      ].join(", ");
+    }
+    /* The plate's own shadow, weighted separately from the paper's: the art is
+       a heavier thing on the page than the sentence facing it. Sized to the
+       art's real width so it stops at the fold. */
+    const foot = cover.querySelector(".practice-foot");
+    const artW = els.practiceScene?.getBoundingClientRect().width;
+    if (foot && artW) foot.style.setProperty("--art-w", `${Math.round(artW)}px`);
+  }
+  /* The turned leaves themselves: a sliver of each picture already read,
+     standing side by side at the left fore-edge, newest against the page. */
+  if (els.practiceStackPrev) {
+    const behind = pages.slice(0, state.practiceIndex).reverse();
+    els.practiceStackPrev.innerHTML = behind.map((p, i) => {
+      const src = p?.scene?.imageSrc;
+      const art = src
+        ? `<img src="${src}" alt="" draggable="false" onerror="this.style.display='none'">`
+        : "";
+      /* Each leaf is one step wide and starts one step further from the page,
+         so they tile the band instead of covering one another. Deeper leaves
+         are blurred: they are further from the eye than the open page, and a
+         stack all in focus read as flat stripes. The blur rides on a custom
+         property so it lands on the picture, not on the leaf's own edge. */
+      return `<div class="practice-stack-leaf" style="` +
+        `right:calc(var(--leaf-step) * ${i});` +
+        `width:calc(var(--leaf-step) + 1px);` +
+        `--leaf-blur:${(1.8 + i * 2.4).toFixed(1)}px;` +
+        `top:${(i * 0.5).toFixed(1)}px;bottom:${(i * 0.5).toFixed(1)}px">${art}</div>`;
+    }).join("");
+    const leafW = els.practiceScene?.getBoundingClientRect().width;
+    if (leafW) els.practiceStackPrev.style.setProperty("--leaf-w", `${Math.round(leafW)}px`);
+  }
+  /* Two folios per spread, so each turn advances the count by two: the leaf on
+     the left and the leaf facing it are both pages of the book. Numbering them
+     index+1 and index+2 made every turn reuse the number before it - page two
+     was the right-hand folio of one spread and the left-hand folio of the
+     next. */
+  els.practiceCount.textContent = `${state.practiceIndex * 2 + 1}`;
+  if (els.practiceCountEnd) {
+    els.practiceCountEnd.textContent = `${state.practiceIndex * 2 + 2}`;
+  }
+
+  /* One dot per page, the current one drawn as a bar. Two were hard-coded, so a
+     three-page story showed the wrong count - the dots now follow the story. */
+  if (els.practiceSteps) {
+    const dots = pages.map((_, i) => {
+      const mark = i === state.practiceIndex ? "on" : (i < state.practiceIndex ? "done" : "");
+      return `<span class="step-dot ${mark}"></span>`;
+    }).join("");
+    els.practiceSteps.innerHTML = `<span class="steps-label">Practice</span>${dots}`;
+  }
+
+  /* Prev stays live on the first page: there it is the way out of rehearsal,
+     which is what the Back button used to do. */
+  els.practicePrevBtn.disabled = false;
+  els.practicePrevBtn.setAttribute("aria-label",
+    state.practiceIndex === 0 ? "Back to practice start" : "Previous page");
+  els.practiceNextBtn.disabled = last;
+  /* The icon says what pressing does next, not what the button is: live, both
+     of these stop - so both show a stop square. Left as a mic and a speaker
+     they read as "record" and "play" while already doing it. */
+  const recording = isPracticeRecording();
+  const playing = els.practiceListenBtn.classList.contains("is-playing");
+  els.practiceMicBtn.classList.toggle("is-recording", recording);
+  els.practiceMicBtn.setAttribute("aria-label", recording ? "Stop recording" : "Record this page");
+  els.practiceMicBtn.innerHTML = `<span data-icon="${recording ? "stop" : "mic"}" aria-hidden="true"></span>`;
+  els.practiceListenBtn.innerHTML = `<span data-icon="${playing ? "stop" : "speakerLight"}" aria-hidden="true"></span>`;
+  /* Nothing to play before the first take on this page. */
+  els.practiceListenBtn.disabled = !currentPracticeClip() || recording;
+
+  /* The hand-in belongs on the last page, and stays available after it has been
+     sent - a child who wants another go should not have to undo being ready.
+     Hidden by class as well as attribute: the button rules set display, which
+     the bare [hidden] attribute loses to. */
+  els.practiceReadyBtn.hidden = !last;
+  els.practiceReadyBtn.classList.toggle("is-away", !last);
+  els.practiceReadyBtn.classList.toggle("is-done", state.practiceReady);
+  els.practiceReadyBtn.innerHTML = state.practiceReady
+    ? '<span data-icon="check"></span> Ready sent'
+    : 'I\'m Ready! <span data-icon="check"></span>';
+  hydrateIcons(els.practiceReadyBtn);
+  hydrateIcons(els.practiceMicBtn);
+  hydrateIcons(els.practiceListenBtn);
+}
+
+function goToPracticePage(step) {
+  if (isPracticeRecording()) stopPracticeRecording();
+  stopVoicePlayback();
+  /* Capture the spread as it is now, then change the page under the turning
+     leaf: the animation has to show the page being left behind, which is gone
+     the moment renderPractice runs. */
+  const leaving = practicePages()[state.practiceIndex];
+  state.practiceIndex += step;
+  renderPractice();
+  runPracticeFlip(step, leaving);
+}
+
+/* The page turn. A copy of the half being left behind is laid over the spread
+   and swung about the spine; the real page has already changed underneath, so
+   when the leaf passes the upright it reveals the new one. */
+let practiceFlipTimer = null;
+function runPracticeFlip(step, leaving) {
+  const cover = document.querySelector('[data-screen="storyPractice"] .practice-cover');
+  if (!cover || !leaving) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+  cover.querySelector(".practice-flip-stage")?.remove();
+  clearTimeout(practiceFlipTimer);
+
+  const fwd = step > 0;
+  /* The page being arrived at: the back of a turning leaf is the next page, not
+     blank paper. Left empty, the leaf swung its white underside across the
+     picture and the art only appeared once the animation was over. */
+  const arriving = practicePages()[state.practiceIndex];
+  const stage = document.createElement("div");
+  stage.className = "practice-flip-stage";
+  const flip = document.createElement("div");
+  flip.className = `practice-flip ${fwd ? "is-fwd" : "is-back"}`;
+  /* Going forward the right-hand leaf turns left and its face is the words we
+     are leaving; going back the left-hand leaf turns right and its face is the
+     picture we are leaving. */
+  const face = fwd
+    ? `<div class="practice-flip-text">${escapeHtml(leaving.sentence || "")}</div>`
+    : sceneArt(leaving.scene);
+  /* And what is printed on the other side of that leaf is where it lands: the
+     new picture when turning forward, the new sentence when turning back. */
+  const back = fwd
+    ? sceneArt(arriving?.scene)
+    : `<div class="practice-flip-text">${escapeHtml(arriving?.sentence || "")}</div>`;
+  flip.innerHTML =
+    `<div class="practice-flip-face">${face}</div>` +
+    `<div class="practice-flip-back">${back}</div>`;
+  stage.appendChild(flip);
+  cover.appendChild(stage);
+
+  practiceFlipTimer = setTimeout(() => stage.remove(), 660);
+}
+
+async function startPracticeRecording() {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return;
+  const pages = practicePages();
+  const page = pages[state.practiceIndex];
+  if (!page) return;
+  stopVoicePlayback();
+
+  const take = ++practiceTake;
+  const sceneId = page.scene.id;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    /* The permission prompt can outlive the page it was asked from. */
+    if (take !== practiceTake) { stream.getTracks().forEach((t) => t.stop()); return; }
+    practiceStream = stream;
+    practiceChunks = [];
+    const recorder = new MediaRecorder(stream);
+    practiceRecorder = recorder;
+    recorder.ondataavailable = (event) => {
+      if (take !== practiceTake) return;
+      if (event.data?.size) practiceChunks.push(event.data);
+    };
+    recorder.onstop = () => {
+      if (take !== practiceTake) { practiceChunks = []; return; }
+      if (practiceChunks.length) {
+        /* Only the latest take per page is kept, so the old one's object URL is
+           released rather than left to the tab's lifetime. */
+        const previous = state.practiceClips[sceneId];
+        if (previous) URL.revokeObjectURL(previous);
+        state.practiceClips[sceneId] = URL.createObjectURL(new Blob(practiceChunks, { type: recorder.mimeType }));
+      }
+      practiceChunks = [];
+      renderPractice();
+    };
+    recorder.start();
+    renderPractice();
+  } catch (error) {
+    /* No microphone here, or permission refused. The page still turns and the
+       sentence is still readable; only hearing it back does not work. */
+    console.warn("The practice take could not be recorded.", error);
+    practiceRecorder = null;
+    renderPractice();
+  }
+}
+
+function stopPracticeRecording() {
+  if (practiceRecorder && practiceRecorder.state !== "inactive") {
+    try { practiceRecorder.stop(); } catch (error) { /* already stopped */ }
+  }
+  practiceRecorder = null;
+  practiceStream?.getTracks().forEach((track) => track.stop());
+  practiceStream = null;
+  renderPractice();
+}
+
+function playPracticeClip() {
+  if (voicePlayback) { stopVoicePlayback(); return; }
+  const clip = currentPracticeClip();
+  if (!clip) return;
+  voicePlayback = new Audio(clip);
+  els.practiceListenBtn.classList.add("is-playing");
+  /* Playing, the button stops - so it shows a stop square while it runs, with
+     the progress ring round it. */
+  els.practiceListenBtn.innerHTML =
+    '<span data-icon="stop" aria-hidden="true"></span>' +
+    '<svg class="practice-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="track" cx="50" cy="50" r="46"/>' +
+      '<circle class="run" cx="50" cy="50" r="46" ' +
+        `stroke-dasharray="${MIC_GAUGE_C.toFixed(2)}" stroke-dashoffset="${MIC_GAUGE_C.toFixed(2)}"/>` +
+    '</svg>';
+  hydrateIcons(els.practiceListenBtn);
+  const run = els.practiceListenBtn.querySelector(".practice-ring .run");
+  /* The ring follows the clip. Driven off the frame clock rather than
+     timeupdate, which only fires a few times a second and left the ring
+     stepping round in visible jumps. */
+  const tick = () => {
+    if (!voicePlayback) return;
+    const total = voicePlayback.duration;
+    const done = Number.isFinite(total) && total > 0
+      ? Math.min(voicePlayback.currentTime / total, 1)
+      : 0;
+    /* The circumference the dash array is cut from, shared with the mic's own
+       countdown rim so the two rings are drawn to the same geometry. */
+    if (run) run.setAttribute("stroke-dashoffset", (MIC_GAUGE_C * (1 - done)).toFixed(1));
+    practiceProgressFrame = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(practiceProgressFrame);
+  practiceProgressFrame = requestAnimationFrame(tick);
+  voicePlayback.addEventListener("ended", stopVoicePlayback);
+  voicePlayback.addEventListener("error", stopVoicePlayback);
+  voicePlayback.play().catch(stopVoicePlayback);
+}
+
+/* Leaving rehearsal for good: the clips are the child's voice and have no life
+   beyond the lesson, so they go with the screen rather than lingering. */
+function clearPracticeClips() {
+  practiceTake += 1;
+  stopPracticeRecording();
+  Object.values(state.practiceClips).forEach((url) => URL.revokeObjectURL(url));
+  state.practiceClips = {};
+  state.practiceIndex = 0;
+  state.practiceReady = false;
 }
 
 function playVoiceClip() {
@@ -2178,6 +2726,15 @@ function applyStoryJudgement(text) {
   const unchanged = judged.text === (state.tellStory.saved || "").trim();
 
   state.tellStory.heard = judged.text;
+  /* What was actually said, before this pass tidied it. Magic compares against
+     this rather than against its own output - correcting the sentence on the
+     way in and then diffing the corrected version left the capital letter and
+     the full stop, which is most of what gets fixed, with nothing to mark. */
+  state.tellStory.raw = String(text || "").trim();
+  /* A new take is a new sentence - whatever Magic made of the last one does not
+     belong to it, and an owl still turning for the old one is cancelled. */
+  state.tellStory.magic = "";
+  state.tellStory.magicBusy = false;
   /* Reopening an answer and leaving it alone is neither praise nor a warning -
      it is just their sentence, handed back. */
   state.tellStory.outcome = worthSaying.length ? "check" : (unchanged ? "here" : "great");
@@ -2186,7 +2743,9 @@ function applyStoryJudgement(text) {
 
 function useTellStorySentence() {
   if (!state.tellStory) return;
-  const sentence = normalizeStorySentence(els.tellStoryHeard.textContent);
+  /* Read from state, not from the frame: after Magic the frame holds marked-up
+     HTML, and textContent would quietly re-join the highlighted words. */
+  const sentence = normalizeStorySentence(state.tellStory.magic || state.tellStory.heard);
   if (!sentence) return;
 
   const inputs = ensureStorySentenceInputs(state.tellStory.sceneId);
@@ -2487,13 +3046,18 @@ function markClipped(box) {
    different turns it into something to read against their own sentence.
    A word-level longest-common-subsequence: the words both versions share stay
    plain, and anything Magic added or rewrote is wrapped. */
-function diffStoryWords(before, after) {
+function diffStoryWords(before, after, exact = false) {
   const source = String(before || "").trim().split(/(\s+)/).filter((part) => part.length);
   const result = String(after || "").trim().split(/(\s+)/).filter((part) => part.length);
-  /* Compared on the word alone: "snowman." and "snowman," are the same word
-     wearing different punctuation, and marking one because of a comma would
-     point at the wrong thing. */
-  const key = (word) => word.toLowerCase().replace(/[^\w'-]/g, "");
+  /* Loose by default: "snowman." and "snowman," are the same word wearing
+     different punctuation, and marking one because of a comma would point at
+     the wrong thing in a retold story.
+     Exact for a single sentence, where a capital letter and a full stop are
+     precisely what Magic fixed - compared loosely, the one change the child
+     made would have been the one change left unmarked. */
+  const key = exact
+    ? (word) => word
+    : (word) => word.toLowerCase().replace(/[^\w'-]/g, "");
 
   const rows = source.length + 1;
   const cols = result.length + 1;
@@ -2530,8 +3094,8 @@ function diffStoryWords(before, after) {
 
 /* Whitespace between two marked words joins the mark, so a changed phrase reads
    as one highlight rather than a row of separately boxed words. */
-function markChangedWords(before, after) {
-  const pieces = diffStoryWords(before, after);
+function markChangedWords(before, after, exact = false) {
+  const pieces = diffStoryWords(before, after, exact);
   let out = "";
   for (let index = 0; index < pieces.length; index += 1) {
     const piece = pieces[index];
@@ -2805,7 +3369,19 @@ function renderPresentation() {
 }
 
 /* ======================================================== RENDER ALL === */
+/* Whose tablet this is. The photo falls back to the child's initial on their
+   roster colour - a classroom that has not uploaded photos still gets a face
+   rather than an empty circle. */
+function renderStudentBadge() {
+  if (!els.welcomeName) return;
+  const name = state.studentName || "";
+  els.welcomeName.textContent = name;
+  els.welcomeAvatar.textContent = name.charAt(0).toUpperCase();
+  els.welcomeAvatar.style.setProperty("--tone", state.studentTone || "var(--brand)");
+}
+
 function renderAll() {
+  renderStudentBadge();
   renderTopTabs();
   renderBaseScenes();
   renderFirstSequence();
@@ -2814,6 +3390,7 @@ function renderAll() {
   renderFinalRearrange();
   renderStoryBuilder();
   renderReview();
+  renderPractice();
   renderPortfolio();
   renderPresentation();
   hydrateIcons();
@@ -2828,6 +3405,7 @@ function resetStory() {
   state.lastAiPrompt = "";
   state.aiPreviousSceneId = null;
   state.aiPreviousVersion = 0;
+  clearPracticeClips();
   state.componentResponses = { who: "", where: "", happen: "", when: "", feel: "" };
   state.activeComponent = null;
   state.storyOrderSaved = false;
@@ -2931,10 +3509,40 @@ document.addEventListener("click", (event) => {
        sentence read as an addition to a sentence they had already rejected. */
     state.tellStory.heard = "";
     state.tellStory.outcome = "great";
+    state.tellStory.magic = "";
+    state.tellStory.magicBusy = false;
     els.tellStoryInput.value = "";
     showTellStoryPane("speak");
     setTellStoryStatus("ready");
     startTellStorySpeaking();
+    return;
+  }
+
+  if (target.id === "tellMagicBtn") {
+    /* Tidies the sentence in place, behind the same owl the story Magic shows.
+       The wait is a beat of theatre, not a request in flight - but a correction
+       that lands the instant the button goes down reads as a glitch rather than
+       as something the owl did. */
+    /* Tidied from what was actually said, not from the sentence already shown:
+       the shown one has been through the same tidy-up on the way in, so Magic
+       would have had nothing left to do. */
+    const tidied = magicFixSentence(state.tellStory?.raw || state.tellStory?.heard);
+    if (!tidied || state.tellStory.magicBusy) return;
+    state.tellStory.magicBusy = true;
+    els.tellStoryVerdict.textContent = "Magic is reading your sentence…";
+    els.tellStoryHeard.innerHTML = `
+      <div class="story-loading" role="status">
+        <span class="story-spinner" aria-hidden="true"></span>
+      </div>`;
+    els.tellMagicBtn.hidden = true;
+    els.tellMagicBtn.classList.add("is-away");
+    window.setTimeout(() => {
+      /* The sheet may have been closed or re-spoken while the owl turned. */
+      if (!state.tellStory || !state.tellStory.magicBusy) return;
+      state.tellStory.magicBusy = false;
+      state.tellStory.magic = tidied;
+      renderTellStoryConfirm();
+    }, MAGIC_WRITE_MS);
     return;
   }
 
@@ -2979,6 +3587,30 @@ document.addEventListener("click", (event) => {
 
   if (target.id === "afterSubmitBtn") { showScreen("submitSuccess"); return; }
 
+  /* --- Rehearsal --- */
+  if (target.id === "startPracticeBtn") { showScreen("storyPractice"); return; }
+  if (target.id === "practiceMicBtn") {
+    if (isPracticeRecording()) stopPracticeRecording(); else startPracticeRecording();
+    return;
+  }
+  if (target.id === "practiceListenBtn") { playPracticeClip(); return; }
+  if (target.id === "practicePrevBtn") {
+    /* On the first page this leaves rehearsal: the pair of turns replaced the
+       Back button, so going back past page one goes back a screen. */
+    if (state.practiceIndex > 0) { goToPracticePage(-1); return; }
+    if (isPracticeRecording()) stopPracticeRecording();
+    stopVoicePlayback();
+    showScreen("practiceIntro");
+    return;
+  }
+  if (target.id === "practiceNextBtn") { goToPracticePage(1); return; }
+  if (target.id === "practiceReadyBtn") {
+    /* Pressing it again after it is sent changes nothing - it is a signal to the
+       teacher, not a door the child walks through. */
+    state.practiceReady = true;
+    renderPractice();
+    return;
+  }
   if (target.id === "createAnotherBtn" || target.id === "portfolioNewBtn") { resetStory(); return; }
 
   /* --- Portfolio / presentation --- */

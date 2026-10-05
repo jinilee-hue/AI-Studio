@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wonder Story Lab - Teacher (Autumn)</title>
-<link rel="stylesheet" href="wsl-core.css?v=45">
+<link rel="stylesheet" href="wsl-core.css?v=141">
 <style>
 /* Teacher chrome has no section tabs, so the bar is just brand and controls. */
 .topbar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -365,19 +365,28 @@
 /* Re-exported BI (images/Story-Studio_bi.png): 1286x744 canvas with the
    artwork inset 35px on every side. Width is set on the canvas, so it is
    scaled by 1286/1216 to leave the artwork itself at 470u. */
+/* Title up, Start down, and the middle of the cover left clear: the artwork is
+   a scene playing behind the words, and the stack sitting in the centre of it
+   covered the part worth watching. The chip and the title keep to the top, the
+   button is pushed to the foot by the gap between them. */
+.welcome-stage { justify-content: flex-start; }
 .wl-logo {
   width: calc(550 * var(--u));
   margin-right: 0;
-  /* Lifted 20u off the shared rule's position and the same 20u handed back
-     below it: the stack is centred as a whole, so moving the space rather than
-     removing it keeps the cards and Start button exactly where they were and
-     only the title rises - clear of the light rays coming off the book. */
-  margin-top: calc(-20 * var(--u));
-  margin-bottom: calc(53 * var(--u));
+  /* Positive now the stack starts at the top: the old negative margin lifted
+     the title off a centred stack, and against the top edge it cropped it. */
+  margin-top: calc(26 * var(--u));
+  margin-bottom: 0;
   max-width: 76vw;
   filter:
     drop-shadow(0 0 calc(8 * var(--u)) rgba(255, 255, 255, .85))
     drop-shadow(0 calc(4 * var(--u)) calc(18 * var(--u)) rgba(255, 226, 150, .55));
+}
+.wl-start {
+  /* Takes all the room between it and the title, which is what opens the
+     centre; the margin below keeps it off the very bottom edge. */
+  margin-top: auto;
+  margin-bottom: calc(56 * var(--u));
 }
 /* The stage fallback still pointed at the old cover still. */
 .welcome-stage {
@@ -416,19 +425,27 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, .18);
   border: 0;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(40, 70, 110, .28),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(30, 50, 80, .2);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
 }
 [data-screen="welcome"] .bgm-toggle.is-on-cover .ico {
-  filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 255, 255, .35));
+  filter:
+    drop-shadow(0 1px 2px rgba(40, 70, 110, .4))
+    drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 255, 255, .35));
 }
 [data-screen="welcome"] .bgm-toggle.is-on-cover .ico [fill^="url("] { fill: rgba(255,255,255,.88); }
 [data-screen="welcome"] .bgm-toggle.is-on-cover .ico [stroke^="url("],
 [data-screen="welcome"] .bgm-toggle.is-on-cover .ico [stroke="#5634C0"] { stroke: rgba(255,255,255,.88); }
 [data-screen="welcome"] .bgm-toggle.is-on-cover:hover {
   background: rgba(255, 255, 255, .28);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.4),
+    0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(40, 70, 110, .32),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(30, 50, 80, .22);
 }
 
 .bgm-dock { position: relative; }
@@ -588,20 +605,15 @@
         <img class="wl-logo" src="images/Story-Studio_bi.png"
              alt="Story Studio — AI Story Creator" draggable="false">
 
-        <div class="wl-cards" role="group" aria-label="Choose what to make">
-          <button class="wl-card" type="button" data-intro-choice="imageMaker" aria-pressed="false">
-            <img class="wl-card-icon" src="assets/intro/icon-image-maker.png" alt="" draggable="false">
-            <span class="wl-card-title">Picture Maker</span>
-            <span class="wl-card-body">Create images for your story!</span>
-          </button>
-          <button class="wl-card" type="button" data-intro-choice="storyBuilder" aria-pressed="false">
-            <img class="wl-card-icon" src="assets/intro/icon-story-builder.png" alt="" draggable="false">
-            <span class="wl-card-title">Story Builder</span>
-            <span class="wl-card-body">Tell your story!</span>
-          </button>
-        </div>
-
-        <button class="wl-start" type="button" data-go="roster" disabled>Start</button>
+        <!-- No activity cards: the cover is the way in, and the lesson it opens
+             is Class 1. Start carries the choice now, so it is live from the
+             moment the page is. -->
+        <button class="wl-start" type="button" data-go="roster">
+          <span class="wl-start-label">Start
+            <span class="wl-start-spark is-a" aria-hidden="true"></span>
+            <span class="wl-start-spark is-b" aria-hidden="true"></span>
+          </span>
+        </button>
       </div>
     </section>
 
@@ -700,7 +712,7 @@
   </main>
 </div>
 
-<script src="wsl-icons.js?v=14"></script>
+<script src="wsl-icons.js?v=18"></script>
 <script>
 /* =============================================================================
    WONDER STORY LAB - teacher view
@@ -749,7 +761,7 @@ const SUBMITTED = new Set(["s1", "s2", "s3", "s4", "s5", "s6", "s7"]);
 const ROSTER_STORAGE_KEY = "wonderStoryLabClass";
 
 const state = {
-  introChoice: null,
+  introChoice: "imageMaker",
   /* Nobody is marked present until the teacher taps them, so attendance is a
      deliberate act rather than a default the teacher has to correct. */
   present: new Set(),
@@ -1121,14 +1133,11 @@ function renderLessonTag() {
 }
 
 /* ---------------------------------------------------------- intro choice -- */
+/* The cover no longer asks which activity this is - it opens Class 1 - so this
+   only keeps the stored choice in step for the screens that still read it. */
 function renderIntroChoice() {
   const start = document.querySelector(".wl-start");
-  document.querySelectorAll("[data-intro-choice]").forEach((card) => {
-    const chosen = card.dataset.introChoice === state.introChoice;
-    card.classList.toggle("is-selected", chosen);
-    card.setAttribute("aria-pressed", String(chosen));
-  });
-  if (start) start.disabled = !state.introChoice;
+  if (start) start.disabled = false;
 }
 
 /* ---------------------------------------------------------------- roster -- */
@@ -1714,7 +1723,10 @@ document.addEventListener("click", (event) => {
   }
 
   if (target.matches('.wl-start[data-go="roster"]')) {
-    if (target.disabled || !state.introChoice) return;
+    /* The cover opens Class 1 - the cards that used to set this are gone, so
+       Start sets it on the way through rather than refusing to move. */
+    if (target.disabled) return;
+    state.introChoice = state.introChoice || "imageMaker";
     showScreen("roster");
     return;
   }

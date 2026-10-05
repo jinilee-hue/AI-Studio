@@ -777,6 +777,9 @@ ul { list-style: none; }
    on every screen. `margin-left: auto` keeps the primary action right even on
    screens that have no Back button. */
 .screen-foot-inner {
+  /* The anchor for anything centred on the bar itself, such as the practice
+     page turns. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -1524,30 +1527,88 @@ ul { list-style: none; }
 
 /* --- call to action ----------------------------------------------------- */
 .wl-start {
+  position: relative;
+  overflow: visible;
   flex: none;
-  width: calc(364 * var(--u));
-  height: calc(100 * var(--u));
-  /* Clears the star painted at the left of the button art. Half what it was:
-     the old value was balancing two words, and one sat noticeably right. */
-  padding-left: calc(17 * var(--u));
-  background: center / 100% 100% no-repeat url("assets/intro/btn-start.png");
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  width: calc(320 * var(--u));
+  height: calc(86 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  border: calc(3 * var(--u)) solid #FFF6C4;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.72), transparent 58%),
+    linear-gradient(180deg, #EAF3FF 0%, #C5DBF8 24%, #A9C4F0 58%, #B4C0F0 82%, #C0B4EA 92%, #9B86D6 100%);
   color: #FFFFFF;
   font-family: var(--font-body);
-  /* One short word on a button this size can carry a lot more weight than the
-     two it used to hold. */
-  font-size: calc(40 * var(--u));
+  font-size: calc(34 * var(--u));
   font-weight: 800;
   letter-spacing: calc(-0.5 * var(--u));
-  text-shadow: 0 2px 10px rgba(30, 8, 90, .5);
-  filter: drop-shadow(0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(120, 40, 220, .45));
-  transition: transform var(--dur-2) var(--ease), filter var(--dur-2) var(--ease);
+  text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(70, 50, 130, .28);
+  box-shadow:
+    inset 0 calc(5 * var(--u)) calc(8 * var(--u)) rgba(255,255,255,.62),
+    inset 0 calc(-5 * var(--u)) calc(10 * var(--u)) rgba(72, 42, 140, .2),
+    inset 0 calc(-2 * var(--u)) 0 rgba(255,255,255,.18),
+    0 0 0 calc(2 * var(--u)) rgba(255, 236, 150, .7),
+    0 0 calc(12 * var(--u)) rgba(255, 244, 180, .95),
+    0 0 calc(26 * var(--u)) rgba(255, 220, 110, .55),
+    0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(255, 210, 120, .28);
+  filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 246, 190, .7));
+  transition: transform var(--dur-2) var(--ease), filter var(--dur-2) var(--ease),
+              box-shadow var(--dur-2) var(--ease);
+}
+.wl-start::before {
+  content: "";
+  position: relative;
+  z-index: 1;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  flex: none;
+  background: url("assets/intro/chip-star.png") center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px rgba(160, 100, 20, .28));
 }
 .wl-start:hover {
+  border-color: #FFFCE0;
   transform: translateY(calc(-4 * var(--u))) scale(1.02);
-  filter: drop-shadow(0 calc(12 * var(--u)) calc(28 * var(--u)) rgba(150, 70, 255, .6)) brightness(1.05);
+  box-shadow:
+    inset 0 calc(5 * var(--u)) calc(8 * var(--u)) rgba(255,255,255,.7),
+    inset 0 calc(-5 * var(--u)) calc(10 * var(--u)) rgba(72, 42, 140, .18),
+    inset 0 calc(-2 * var(--u)) 0 rgba(255,255,255,.2),
+    0 0 0 calc(2 * var(--u)) rgba(255, 248, 200, .85),
+    0 0 calc(16 * var(--u)) rgba(255, 248, 200, 1),
+    0 0 calc(32 * var(--u)) rgba(255, 226, 120, .7),
+    0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(255, 210, 120, .32);
+  filter: drop-shadow(0 0 calc(14 * var(--u)) rgba(255, 248, 210, .85)) brightness(1.04);
 }
 .wl-start:active,
 .wl-start.is-clicking { transform: scale(.97); }
+.wl-start-label { position: relative; }
+.wl-start-spark {
+  position: absolute;
+  pointer-events: none;
+  background: url("assets/intro/sparkle.svg") center / contain no-repeat;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 248, 210, 1))
+    drop-shadow(0 1px 2px rgba(180, 120, 20, .28));
+}
+/* Both twinkles carry a 20px shift outward and 5px down: over the label they
+   crowded the 't' they sit above, and clear of it they read as the button
+   sparkling. */
+.wl-start-spark.is-a {
+  right: calc(-6 * var(--u) - 20px);
+  top: calc(-14 * var(--u) + 5px);
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+.wl-start-spark.is-b {
+  right: calc(14 * var(--u) - 20px);
+  top: calc(-4 * var(--u) + 5px);
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+}
 
 /* Portrait tablets have height to spare, so the composition may scale past the
    pure width ratio and still fit. */
@@ -1672,7 +1733,10 @@ ul { list-style: none; }
   flex-direction: column;
   justify-content: center;
   align-self: center;
-  width: min(100%, 56vh);
+  /* 68vh, not 56: with the question panel gone the row has the whole screen,
+     and the cap was holding the pictures at the size they took when something
+     else was sitting beside them. */
+  width: min(100%, 68vh);
   height: auto;
   min-height: 0;
   padding: 12px;
@@ -2926,8 +2990,10 @@ ul { list-style: none; }
 .sentence-field-icon {
   position: absolute;
   /* Centred on the first line of text, not on the box: a three-line answer put it
-     down beside line two. Line height is 1.5, so half of it is .75em. */
-  top: calc(var(--frame-pad) + .75 * var(--fs-read));
+     down beside line two. Half the line box is half the line-height below the
+     padding - .625em against the frame's 1.25, which has to be kept in step with
+     .sentence-frame's own line-height or the icon drifts off the line. */
+  top: calc(var(--frame-pad) + .625 * var(--fs-read));
   left: clamp(14px, 1.4vw, 20px);
   transform: translateY(-50%);
   z-index: 1;
@@ -3111,28 +3177,44 @@ ul { list-style: none; }
    pushing the picture up out of the way. The sheet widens to carry the pair;
    with no picture (nothing drawn yet) it falls back to the single column. */
 .speech-pane:has(.speak-scene:not([hidden])) {
-  grid-template-columns: auto minmax(0, 1fr);
+  /* Both columns sized to what they hold, and the pair centred as one block.
+     Giving the right column a fixed 480px left its contents - a round mic and
+     two buttons - floating in the middle of a box far wider than they are, and
+     the two halves ended up 200px apart. */
+  grid-template-columns: auto auto;
+  justify-content: center;
   /* Top-aligned, not centred: the sentence frame is meant to start on the same
      line as the picture, which is what makes the two columns read as one row
      rather than two things that happen to be beside each other. */
   align-items: start;
-  justify-items: stretch;
-  column-gap: clamp(20px, 3vw, 40px);
-  width: min(940px, 100%);
+  justify-items: center;
+  column-gap: clamp(24px, 4vw, 64px);
+  /* Bounded by the lesson's own page width, so the sheet can never be wider
+     than the content grid behind it. */
+  width: 100%;
+  max-width: var(--page-max);
 }
 /* The voice column is its own stack, so the gaps inside it are set here rather
    than inherited from the sheet's much airier single-column spacing. */
 .speak-voice {
   display: grid;
   justify-items: center;
-  gap: clamp(10px, 1.4vh, 16px);
+  /* Roomy, but set here rather than inherited: these three groups - mic, the
+     typing escape, the decision - each need air around them without taking the
+     sheet's single-column spacing, which is wider than this column can carry. */
+  gap: clamp(24px, 3.8vh, 48px);
   min-width: 0;
-  /* Matches the picture beside it and spreads the controls down that height.
-     Left at its natural height the column stopped short of the picture's
-     bottom edge, which read as the right half having been cut off rather than
-     as two columns of one view. */
+  /* Fills its half of the sheet, so the sentence frame and the buttons are as
+     wide as the picture beside them rather than a narrow strip in the middle.
+     The track is content-sized, so the width is set here. */
+  width: clamp(340px, 42vw, 580px);
+  /* Matches the picture's height, with the controls kept as one group in the
+     middle of it. Spreading them to fill that height instead pushed the mic,
+     the caption and the buttons far apart - the column was taller than what it
+     holds, and the leftover room belongs around the group, not inside it. */
   align-self: stretch;
-  align-content: space-between;
+  align-content: center;
+  padding-block: clamp(14px, 3vh, 40px);
 }
 .speech-pane[hidden] { display: none; }
 
@@ -3143,13 +3225,22 @@ ul { list-style: none; }
 .speech-pane .modal-actions { margin-top: clamp(6px, 1.6vh, 20px); }
 .speech-pane .sentence-frame { padding: var(--frame-pad, clamp(20px, 2.4vh, 28px)) 24px; }
 /* Beside a picture the column is half as wide and the whole stack has to clear
-   the sheet's own buttons, so the caption sits tight under the mic and the
-   sentence frame stops being a tall band. The negative margin also survives
-   the column being stretched to the picture's height: the extra room opens
-   between the groups, not between the mic and its own caption. */
-.speak-voice .mic-status { margin-top: calc(-1 * clamp(4px, .8vh, 10px)); }
-.speak-voice .modal-actions { margin-top: clamp(2px, .8vh, 10px); }
-.speak-voice .sentence-frame { padding: clamp(14px, 1.8vh, 20px) 20px; }
+   the sheet's own buttons, so the sentence frame stops being a tall band. The
+   caption is the mic's own label and stays tight under it while the gap opens
+   between the groups. */
+.speak-voice .mic-status { margin-top: calc(-1 * clamp(10px, 1.6vh, 20px)); }
+.speak-voice .modal-actions { margin-top: 0; }
+/* The keyboard icon finds the first line of text from --frame-pad, so the
+   tighter padding goes through that variable - set as a bare padding instead,
+   the icon lost its reference and dropped below the line it marks. Declared on
+   the frame as well: the variable is read from the field, and the icon's own
+   rule resolves it against whichever element carries it. */
+.speak-voice .sentence-field,
+.speak-voice .sentence-frame { --frame-pad: clamp(14px, 1.8vh, 22px); }
+/* Padding only, no centred min-height: the keyboard icon finds the first line
+   by measuring down from the top padding, and centring the text inside a taller
+   box would move the line out from under it again. */
+.speak-voice .sentence-frame { padding-block: var(--frame-pad); }
 
 .type-actions {
   display: flex;
@@ -3815,12 +3906,10 @@ ul { list-style: none; }
   display: grid;
   place-items: center;
   margin: 0;
-  /* The frame is the picture: a square mount for a square picture, rather than
-     a padded box that ends up taller than what it holds. Sized off the sheet's
-     height because this pane is short - owl, sentence and two buttons - and at
-     25vh the picture the child is being asked about was the smallest thing on
-     screen with half the sheet left empty below it. */
-  height: clamp(200px, 38vh, 380px);
+  /* Same measure as the speaking pane's picture, against the viewport rather
+     than the track it sits in - see .speak-scene. */
+  height: min(46vw, 62vh);
+  max-width: 100%;
   width: auto;
   aspect-ratio: 1 / 1;
   padding: 10px;
@@ -3851,7 +3940,11 @@ ul { list-style: none; }
   place-items: center;
   gap: 12px;
   margin: 0;
-  width: clamp(200px, 32vw, 380px);
+  /* Measured against the viewport, not the track: a percentage here is a
+     percentage of a column that is itself sizing to this figure, and the track
+     settled 350px wider than the picture with the gap showing between them.
+     Whichever of width or height runs out first decides the square. */
+  width: min(46vw, 62vh);
 }
 /* Two pictures could share the column, though only Class 2's single scene uses
    this today - stacked, so the column keeps the sheet's buttons on screen. */
@@ -3942,10 +4035,17 @@ ul { list-style: none; }
 /* The sentence itself, in the same box the answer sits in everywhere else. */
 .tell-heard {
   width: 100%;
-  /* Tighter top and bottom than the sheet's default frame padding: the text
-     inside grew, and padding scaled to the old size turned the box into a band
-     that pushed the buttons down. */
-  padding: clamp(10px, 1.2vh, 14px) 24px;
+  /* Tall enough to be the pair of the picture beside it rather than a strip
+     under the owl: the sentence is what this screen is asking about, so it is
+     given room to sit in instead of being fitted to one line of text.
+     The sentence is wrapped in its own span (see renderTellStoryConfirm) so
+     this can centre one item: left to centre the text directly, flex and grid
+     both took each marked word as an item and broke the sentence into one line
+     per highlight. */
+  min-height: clamp(96px, 16vh, 150px);
+  display: grid;
+  align-content: center;
+  padding: clamp(14px, 1.8vh, 22px) 24px;
   border-radius: var(--r-md);
   background: var(--brand-soft);
   border: 2px solid var(--brand-tint);
@@ -4005,6 +4105,39 @@ ul { list-style: none; }
 
 /* This pane carries more rows than the other two, so it packs tighter. */
 .speech-pane.is-confirm { gap: clamp(12px, 2vh, 26px); }
+/* Picture left, the rest right - the same split the speaking pane uses, so the
+   picture does not jump size or place when the child moves from saying the
+   sentence to checking it. */
+.speech-pane.is-confirm {
+  /* The same shape and width the speaking pane uses, so the picture keeps its
+     size and place as the child moves from saying the sentence to checking it. */
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: start;
+  justify-items: center;
+  column-gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--page-max);
+}
+/* The column beside the picture: owl's verdict, the sentence, then the two
+   buttons. Stretched to the picture's height so the pair reads as one row and
+   the decision lands at the picture's foot. */
+.tell-voice {
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  align-content: center;
+  gap: clamp(24px, 3.8vh, 48px);
+  min-width: 0;
+  width: clamp(340px, 42vw, 580px);
+  padding-block: clamp(14px, 3vh, 40px);
+}
+.tell-voice .modal-actions {
+  /* The decision stands apart from what it is deciding about: at the column's
+     own gap the buttons sat on the sentence box, reading as part of it rather
+     than as the choice to make about it. */
+  margin-top: clamp(10px, 2.2vh, 28px);
+}
 
 /* --- final check --------------------------------------------------------- */
 /* The pictures had the whole screen and the story got a strip at the bottom.
@@ -4310,3 +4443,816 @@ ul { list-style: none; }
      paragraph is what the screen is for. */
   .story-col { padding: 14px clamp(16px, 2vw, 24px); }
 }
+
+/* ======================================================= STUDENT BADGE ===
+   Who this tablet belongs to, named on the welcome screen before the lesson
+   starts. Top left, out of the owl's way and clear of Continue, and quiet - it
+   answers a question the child only asks once. */
+.student-badge {
+  position: absolute;
+  top: clamp(16px, 2.4vh, 28px);
+  /* Left, opposite Continue: on the right it sat in the same column as the
+     button the child is heading for, and the two read as a pair. */
+  left: clamp(18px, 2.4vw, 34px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 22px 7px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  /* Flat: no outline and no lift. Both made the pill read as a control to
+     press rather than a label saying whose tablet this is. */
+}
+/* The child's photo. Until a classroom uploads one this is their initial on
+   their own roster colour, which still reads as "this is you" rather than as a
+   missing image. */
+.student-badge-photo {
+  display: grid;
+  place-items: center;
+  /* Sized for a real photograph, not an initial: a face in a 46px circle is
+     too small for a child to recognise themselves in across a classroom. */
+  width: clamp(58px, 7vh, 74px);
+  height: clamp(58px, 7vh, 74px);
+  flex: none;
+  border-radius: 50%;
+  background: var(--tone, var(--brand));
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 3vh, 31px);
+  font-weight: 800;
+}
+.student-badge-name {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* The welcome screen's own stage is the positioning context for the badge. */
+.screen[data-screen="welcome"] .screen-inner { position: relative; }
+
+/* ===================================================== STORY PRACTICE ===
+   Rehearsal: the child reads each sentence of their finished story aloud, one
+   picture at a time, and hears themselves back. */
+
+/* --- The page that explains it ------------------------------------------- */
+/* Read once, before anything is recorded. Owl on top, title under it, the two
+   steps below that - the same shape the celebration screens use, so this reads
+   as one of them rather than as a dialog the lesson stopped for. */
+.practice-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vh, 20px);
+  width: 100%;
+  max-width: var(--page-max);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+}
+.practice-intro-owl {
+  width: clamp(190px, 26vw, 330px);
+  height: clamp(146px, 20vw, 254px);
+  flex: none;
+  filter: drop-shadow(0 16px 30px rgba(45, 30, 110, .28));
+}
+.practice-intro-title {
+  margin: 0;
+  text-align: center;
+  flex: none;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 800;
+  color: var(--ink);
+}
+.practice-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  /* The two lines share the content grid's width rather than hugging their own
+     text, so they line up with the pictures and panels on every other screen. */
+  width: min(100%, 760px);
+  list-style: none;
+}
+/* Number, icon, words - in the order they are read, so the icon sits with the
+   sentence that names it rather than floating at the end of the row. */
+.practice-step {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  padding: clamp(12px, 1.8vh, 18px) clamp(14px, 1.6vw, 20px);
+  border-radius: var(--r-lg);
+}
+.practice-step.is-record { background: rgba(124, 91, 230, .10); }
+/* The listen step wears mint, matching the listen button on the practice page:
+   the colour is how a child links the instruction to the control. */
+.practice-step.is-listen { background: rgba(18, 174, 146, .10); }
+.practice-step-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: #fff;
+}
+.practice-step.is-record .practice-step-num { background: var(--brand); }
+.practice-step.is-listen .practice-step-num { background: var(--mint); }
+/* Coloured discs, not white ones: the mic glyph has a white body, so on a white
+   circle it disappeared. Each step's icon takes its step's colour and the glyph
+   sits on it. */
+.practice-step-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: var(--sh-1);
+}
+.practice-step.is-record .practice-step-icon { background: var(--brand); }
+.practice-step.is-listen .practice-step-icon { background: var(--mint); color: #fff; }
+.practice-step-icon .ico { width: 26px; height: 26px; }
+.practice-step-text {
+  font-family: var(--font-body);
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .practice-steps { width: 100%; }
+}
+
+/* --- The book ------------------------------------------------------------ */
+/* A picture book, because that is what the child is rehearsing from. The page
+   is paper-coloured and the controls sit on it, so nothing covers the picture
+   while it is being talked about. */
+/* --- The book ------------------------------------------------------------ */
+/* An open picture book: two leaves lying side by side with a spine between
+   them, the picture mounted on the left page and the words set on the right.
+   A single upright panel read as a card in an app; a child rehearsing a story
+   should be looking at a book. */
+.practice-book {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  /* The spread's own aspect: a book held open is wider than it is tall, and
+     without this the full-bleed art had no height to size itself from and ran
+     off the bottom of the screen. */
+  --spread: 1.72;
+  /* Room on either side for the page turns to sit off the paper. */
+  padding-inline: clamp(40px, 5vw, 76px);
+}
+/* The binding: a violet hardback with the pages set inside it, so a band of
+   cover shows round all four edges. Brand violet rather than a neutral board -
+   this is Story Studio's own book, and the colour says so before the title
+   does. */
+.practice-cover {
+  /* How much board shows past the pages. A real hardback's board overhangs its
+     text block by a few millimetres - a thick slab of colour round the pages is
+     a frame, not a binding. */
+  --board: clamp(9px, 1.3vh, 15px);
+  /* One sheet's worth of fan-out at the fore-edge. The stacks either side are
+     this times however many leaves that side holds, so the book thickens on
+     the left and thins on the right as the child reads through it. One leaf a
+     page, so the step has to be wide enough to see a single turn. */
+  --leaf-step: clamp(7px, .8vw, 12px);
+  --stack: calc(var(--leaf-step) * var(--leaves-r, 0));
+  --stack-l: calc(var(--leaf-step) * var(--leaves-l, 0));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* Sized from the height and held to the available width: a book is a fixed
+     shape, and letting it set its own width from the room it has vertically is
+     what keeps the whole spread on screen. */
+  height: min(80vh, 100%);
+  width: auto;
+  max-width: min(var(--page-max), 100%);
+  aspect-ratio: var(--spread, 1.72);
+  /* Room either side for the leaves: they are cast by the page as stepped
+     shadows, so the page has to sit in from both fore-edges or they spill off
+     the board. Even at head and foot - a deeper foot was tried to give the
+     page's shadow somewhere to fall, and it just left the book looking
+     bottom-heavy. The shadow is drawn inside the page's own area instead. */
+  padding:
+    var(--board) calc(var(--board) + var(--stack))
+    var(--board) calc(var(--board) + var(--stack-l));
+  /* Rounded the same on both sides: a board is trimmed alike at the spine and
+     the fore-edge, and the square corners made the left side look clipped. */
+  border-radius: 12px;
+  background:
+    /* Cloth: the board darkens into the hinge and lifts again at the fore-edge,
+       the way light falls across a book lying open. */
+    linear-gradient(90deg,
+      #5C3BC4 0%, #6E4FD8 2%,
+      #7F60E8 16%, #6A49D2 46%,
+      #5A3BC0 50%, #6A49D2 54%,
+      #7F60E8 84%, #6E4FD8 98%, #5C3BC4 100%);
+  box-shadow:
+    /* One contact shadow close under the book and one soft pool further out -
+       what a book lying on a table casts. The stacked violet slabs that were
+       here read as a printed border, not as thickness. */
+    0 2px 3px rgba(38, 22, 88, .3),
+    0 14px 24px -10px rgba(38, 22, 88, .32),
+    0 34px 60px -28px rgba(38, 22, 88, .4),
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -2px 5px rgba(28, 14, 78, .3);
+}
+/* The text block, drawn only where the top sheet itself sits. The leaves past
+   its fore-edge are real stepped sheets cast by the page, so painting a slab
+   out under them filled the gaps they leave at head and tail with pale paper -
+   those gaps are where the board shows through, and the board is violet. */
+.practice-cover::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: var(--board);
+  bottom: var(--board);
+  left: calc(var(--board) + var(--stack-l));
+  /* Stops where the page stops: the stack bands either side of it belong to
+     the leaves and to the cover behind them. */
+  right: calc(var(--board) + var(--stack));
+  border-radius: 0;
+  background: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(40, 24, 96, .22);
+}
+/* The spine itself, visible as a strip of board at the very top and bottom of
+   the fold where the pages do not cover it. */
+.practice-cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(10px, 1.2vw, 18px);
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+    rgba(26, 14, 70, 0) 0%,
+    rgba(26, 14, 70, .3) 40%,
+    rgba(20, 10, 56, .4) 50%,
+    rgba(26, 14, 70, .3) 60%,
+    rgba(26, 14, 70, 0) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+.practice-page {
+  position: relative;
+  z-index: 1;
+  /* Two leaves: art on the left, paper on the right. The art had the whole
+     spread and the words sat on top of it, which read as a poster with a
+     caption rather than as a book someone is reading from. */
+  display: grid;
+  /* The left leaf runs to the middle of the book, not to the middle of the
+     paper: the page area is inset by a different stack on each side, so two
+     equal halves put the fold off the book's own centre. The correction is
+     half the difference between the two stacks. */
+  grid-template-columns: calc(50% + (var(--stack) - var(--stack-l)) / 2) 1fr;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  background: #FFFFFF;
+  /* The leaves either side of the spread are stepped copies of the page, built
+     in renderPractice: how many there are depends on how far through the book
+     the child is, so only the page's own cast shadow is set here. */
+  box-shadow:
+    -2px 0 4px -1px rgba(52, 32, 110, .3),
+    2px 0 3px -1px rgba(52, 32, 110, .3);
+}
+/* The curve of the leaves into the gutter, printed over the art: the paper is
+   not flat where it meets the spine, and the art bends with it. */
+.practice-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* Where the two leaves meet. Not the middle of this element: the page area is
+     inset further on the right to clear the stack, so a plain 50% put the fold
+     a stack's-width left of where the art actually ends. */
+  --fold: calc(50% + (var(--stack) - var(--stack-l)) / 2);
+  background:
+    /* The left leaf's fore-edge, where it lifts away from the board. The right
+       one is left off - the stack of leaves now sits there instead. */
+    linear-gradient(90deg,
+      rgba(36, 20, 84, .2) 0px, rgba(36, 20, 84, 0) 14px),
+    /* The gutter: a wide soft fall into the fold with a dark line at the
+       bottom of it, not a drawn rule down the middle. */
+    linear-gradient(90deg,
+      rgba(30, 16, 76, 0) calc(var(--fold) - 62px),
+      rgba(30, 16, 76, .12) calc(var(--fold) - 26px),
+      rgba(30, 16, 76, .34) calc(var(--fold) - 5px),
+      rgba(22, 10, 62, .46) var(--fold),
+      rgba(30, 16, 76, .34) calc(var(--fold) + 5px),
+      rgba(30, 16, 76, .12) calc(var(--fold) + 26px),
+      rgba(30, 16, 76, 0) calc(var(--fold) + 62px)),
+    /* The right leaf's own curl: the paper shades as it bends down towards the
+       fore-edge, the way the photographed page darkens before its edge. */
+    linear-gradient(90deg,
+      rgba(70, 48, 140, 0) calc(100% - 46px),
+      rgba(70, 48, 140, .05) calc(100% - 16px),
+      rgba(70, 48, 140, .13) 100%);
+  pointer-events: none;
+}
+/* The illustration, printed to the edges of its own leaf. */
+.practice-scene {
+  position: relative;
+  z-index: 0;
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #EFEDF7;
+}
+.practice-scene .scene-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  /* Printed to the trim: art in a book runs off the edge of its page, so the
+     shared rounded corner and the square crop both have to go here - setting
+     them on the page alone left this element rounding the picture itself. */
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.practice-scene img { width: 100%; height: 100%; object-fit: cover; }
+/* The right leaf: the sentence set in the upper half where a reader's eye
+   lands, the controls below it. */
+.practice-leaf {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: clamp(26px, 5vh, 54px) clamp(24px, 3.4vw, 52px) clamp(22px, 4vh, 44px);
+}
+/* The child's own sentence, set as book text: generous size, centred on the
+   leaf, in ink on white rather than white on a photograph. */
+.practice-sentence {
+  align-self: center;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: clamp(20px, 2.1vw, 31px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* Recording controls, standing on the right leaf under the words. */
+.practice-tools {
+  position: relative;
+  z-index: 4;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 24px);
+  /* Room under the keys for the base they travel onto. */
+  padding-bottom: 8px;
+}
+.practice-tool {
+  display: grid;
+  place-items: center;
+  /* Big enough to hit without aiming: these are the only two controls on the
+     page and a child presses them with a whole fingertip. */
+  width: clamp(86px, 10.5vh, 118px);
+  height: clamp(86px, 10.5vh, 118px);
+  /* Never squeezed by the row it sits in: as a flex item the key was allowed
+     to shrink, which squashed the circle into an oval. */
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  /* A pressable object, not a coloured disc: a rim, a lit top edge and a solid
+     base under it, so the button looks like it stands off the page and has
+     somewhere to travel when pressed. */
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+/* Centred in the key: the glyph is laid out by the grid, and left to the icon
+   rule alone the wrapping span - inline by default, so no width of its own -
+   sat against the left rim. Named by element so the progress ring, which is a
+   pseudo on the same grid cell, keeps its own full-bleed size. */
+.practice-tool > span {
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 54%;
+  height: 54%;
+}
+.practice-tool .ico {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Violet: a lit top edge over a deeper base, lifted by a soft cast shadow. A
+   hard slab of dark violet under the circle read as part of the button and
+   squashed it into an oval. */
+.practice-tool.is-mic {
+  background: linear-gradient(180deg, #8A6BEA 0%, #6C4BD8 52%, #5A3BC2 100%);
+  color: #fff;
+  box-shadow:
+    0 4px 10px -2px rgba(74, 47, 168, .4),
+    0 10px 20px -8px rgba(74, 47, 168, .3),
+    inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+/* Mint, not pink. Pink is what the mic turns while it is recording, so a pink
+   listen button meant the two controls wore the same colour for two different
+   things - and whichever was lit, the child could not tell which. */
+.practice-tool.is-listen {
+  background: linear-gradient(180deg, #2BCFAF 0%, #12AE92 52%, #0D9077 100%);
+  color: #fff;
+  box-shadow:
+    0 4px 10px -2px rgba(10, 122, 102, .36),
+    0 10px 20px -8px rgba(10, 122, 102, .28),
+    inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+/* Pressed: the button settles towards the page and its shadow tightens, which
+   is what a lifted object does when you push it down. */
+.practice-tool:hover:not(:disabled) { transform: translateY(-2px); }
+.practice-tool:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 5px -1px rgba(40, 24, 96, .3),
+    inset 0 2px 5px rgba(0, 0, 0, .2);
+}
+/* Waiting, not broken: the key keeps its base, its dome and its colour so the
+   two controls stay a matched pair - it only sits back a little until there is
+   something to play. Draining the saturation left a washed-out grey-green
+   nothing beside a strong violet key. */
+.practice-tool:disabled {
+  cursor: default;
+  opacity: .9;
+}
+/* Recording is the one state worth a heartbeat: it is the only time the child
+   must know the microphone is live without reading anything. The ring expands
+   out of the button's own soft shadow rather than off a hard base. */
+.practice-tool.is-recording {
+  background: linear-gradient(180deg, #F5799B 0%, #EC5480 52%, #D43A68 100%);
+  animation: practicePulse 1.4s var(--ease) infinite;
+}
+@keyframes practicePulse {
+  0%, 100% {
+    box-shadow:
+      0 4px 10px -2px rgba(178, 46, 85, .4),
+      0 0 0 0 rgba(236, 84, 128, .45),
+      inset 0 2px 0 rgba(255, 255, 255, .4);
+  }
+  50% {
+    box-shadow:
+      0 4px 10px -2px rgba(178, 46, 85, .4),
+      0 0 0 14px rgba(236, 84, 128, 0),
+      inset 0 2px 0 rgba(255, 255, 255, .4);
+  }
+}
+/* Playing wears the same colour as recording: both buttons show a stop square
+   while they run, and one stop in violet beside another in pink read as two
+   different actions. The heartbeat stays with the mic - that pulse means the
+   room is being listened to, which playback is not. */
+.practice-tool.is-playing {
+  background: linear-gradient(180deg, #F5799B 0%, #EC5480 52%, #D43A68 100%);
+  color: #fff;
+  box-shadow:
+    0 4px 10px -2px rgba(178, 46, 85, .4),
+    0 10px 20px -8px rgba(178, 46, 85, .3),
+    inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+/* How far through the clip, drawn the same way the mic's countdown rim is: an
+   SVG ring inside the button, white draining clockwise over a dark track, so
+   the two circular controls read as one family. A conic-gradient was tried and
+   abandoned - hollowing it needs a mask, and calc() stops in masks fail in
+   WebKit, where it filled in over the icon as a solid disc. */
+.practice-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Starts the arc at twelve o'clock and runs clockwise. */
+  transform: rotate(-90deg);
+  overflow: visible;
+  pointer-events: none;
+}
+.practice-ring circle {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.practice-ring .track { stroke: rgba(74, 8, 32, .40); }
+.practice-ring .run { stroke: #FFFFFF; }
+/* Folio numbers, set in the outer corners the way a printed book carries them:
+   the left page's number on the left, the right page's on the right. Centred
+   over the spine they sat on the fold, which is the one place a book never
+   prints a number. */
+.practice-count {
+  position: absolute;
+  z-index: 4;
+  /* Measured from the cover, so the board's thickness has to be cleared or the
+     numbers sit on the binding. */
+  bottom: calc(var(--board) + clamp(8px, 1.4vh, 16px));
+  left: calc(var(--board) + clamp(18px, 2.4vw, 42px));
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  /* White with a shadow: this one prints on the illustration. */
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 6px rgba(20, 10, 50, .7);
+}
+.practice-count.is-end {
+  left: auto;
+  right: calc(var(--board) + var(--stack) + clamp(18px, 2.4vw, 42px));
+  /* Ink: the facing folio sits on the white leaf. */
+  color: var(--ink-3);
+  text-shadow: none;
+}
+/* The page turns, now in the footer either side of the dots. */
+.practice-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 20px);
+  /* Centred on the screen, not in the space left over: the footer also holds a
+     right-hand action, and with plain auto margins the row sat left of centre
+     by half that button's width. */
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Vertically centred on the bar: taken out of the flow it no longer takes
+     part in the footer's own alignment. */
+  top: 50%;
+  margin-top: calc(-0.5 * clamp(48px, 5.4vh, 60px));
+}
+/* The dots keep their own order inside this row, and come back into the flow:
+   the footer pins .steps to the centre absolutely, which took it out of the
+   row and let the two turns fall together on one side of it. */
+.practice-nav > .steps {
+  position: static;
+  left: auto;
+  transform: none;
+}
+/* Keeps the bar's height when the practice screen's only in-flow item is the
+   absolutely-placed page turns. */
+.screen-foot-inner { min-height: clamp(48px, 5.4vh, 60px); }
+.practice-turn {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vh, 60px);
+  height: clamp(48px, 5.4vh, 60px);
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--brand-deep);
+  box-shadow: var(--sh-2);
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+/* Centred glyph: the wrapping span is inline and has no width of its own. */
+.practice-turn > * {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.practice-turn .ico { width: 100%; height: 100%; }
+.practice-turn:hover:not(:disabled) { transform: translateY(-2px); }
+.practice-turn:disabled { opacity: .25; cursor: default; }
+/* The shadow at the foot of the picture half, drawn over the bottom of the art
+   itself. The page's own cast shadow is kept light so the facing paper just
+   rests; the plate on the left wants more weight than that, and one shadow
+   across both halves cannot give two.
+   Inside the page rather than in a strip of board below it: a deeper board at
+   the foot left the book bottom-heavy against an even head. */
+.practice-foot {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--board) + var(--stack-l));
+  width: var(--art-w, 50%);
+  bottom: var(--board);
+  height: clamp(14px, 2.4vh, 26px);
+  pointer-events: none;
+  background: linear-gradient(0deg,
+    rgba(14, 6, 38, .2) 0%,
+    rgba(14, 6, 38, .1) 38%,
+    rgba(14, 6, 38, .03) 70%,
+    rgba(14, 6, 38, 0) 100%);
+}
+.practice-stack {
+  position: absolute;
+  z-index: 0;
+  top: var(--board);
+  bottom: var(--board);
+  left: var(--board);
+  width: var(--stack-l);
+  pointer-events: none;
+}
+.practice-stack-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  /* The shadow each leaf throws on the one behind it: this, not a tint, is what
+     separates the slivers. Near black rather than violet - a shadow in the
+     book's own hue comes out lighter than the board and reads as a glow. */
+  box-shadow: 2px 0 4px -1px rgba(14, 6, 38, .4);
+}
+.practice-stack-leaf img {
+  position: absolute;
+  top: 0;
+  /* Anchored to the fore-edge at the page's own scale, so each sliver shows the
+     strip of its picture that would really be visible there. */
+  left: 0;
+  height: 100%;
+  width: var(--leaf-w, 420px);
+  max-width: none;
+  object-fit: cover;
+  object-position: left center;
+  /* Softened with depth, set per leaf. Blurring the leaf itself would carry
+     its edge with it; here the paper's edge stays sharp and only what is
+     printed on it goes out of focus. The picture is scaled up well past the
+     slot so a heavy blur has image to work with rather than dragging the clip
+     edge inwards as a pale halo. */
+  filter: blur(var(--leaf-blur, 0));
+  transform: scale(1.18);
+}
+/* The leaf that turns. A copy of the page sits on top of the spread and swings
+   about the spine, its back showing as blank paper - the same thing a reader
+   sees when a page goes over. Built here rather than by animating the page
+   itself, which would carry the illustration and the controls round with it. */
+/* The sheet the turning leaf swings inside. Clipped to the paper so a leaf
+   caught mid-turn cannot hang off the bottom of the book - a real page is
+   bound and cannot leave the covers. */
+.practice-flip-stage {
+  position: absolute;
+  z-index: 5;
+  top: var(--board);
+  bottom: var(--board);
+  left: calc(var(--board) + var(--stack-l));
+  right: calc(var(--board) + var(--stack));
+  overflow: hidden;
+  pointer-events: none;
+}
+.practice-flip {
+  position: absolute;
+  z-index: 5;
+  /* Fills half its stage, hinged on the fold. The perspective is set per leaf
+     rather than on the stage: a clipping ancestor flattens the 3D context, so
+     perspective there would have left the turn looking like a plain squeeze. */
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.practice-flip.is-fwd {
+  right: 0;
+  transform-origin: left center;
+  animation: practiceFlipFwd .62s cubic-bezier(.4, .02, .3, 1) forwards;
+}
+.practice-flip.is-back {
+  left: 0;
+  transform-origin: right center;
+  animation: practiceFlipBack .62s cubic-bezier(.4, .02, .3, 1) forwards;
+}
+/* The face of the turning leaf: what was on that half a moment ago. */
+.practice-flip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #FFFFFF;
+  backface-visibility: hidden;
+  /* The leaf is a solid sheet: its edge catches the light as it lifts. */
+  box-shadow: 0 0 18px -4px rgba(40, 24, 96, .3);
+}
+.practice-flip-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Same on the face: the leaf is a whole page, not a card on one. */
+.practice-flip-face .scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.practice-flip-face .practice-flip-text,
+.practice-flip-back .practice-flip-text {
+  /* Pinned to the leaf, not just sized to it: as a plain block in a face that
+     has no height of its own, `height: 100%` resolved against nothing and the
+     sentence sat along the top edge instead of centred. */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(26px, 5vh, 54px) clamp(24px, 3.4vw, 52px);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: clamp(20px, 2.1vw, 31px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+/* The underside of the turning leaf. It carries what is printed on the other
+   side of that sheet - the page being arrived at - so the art is already there
+   as the leaf comes down rather than appearing after it lands. */
+.practice-flip-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  background: linear-gradient(90deg, #F2EFF9, #FFFFFF 42%, #FDFCFE);
+}
+.practice-flip-back img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The back face is already turned 180deg to face away, and that rotation puts
+   what is drawn on it the right way round once it comes into view - a leaf's
+   underside is not a mirror. An extra scaleX here flipped it back again. Only
+   the fill is overridden: .scene-art is a square with rounded corners by
+   default, which left the picture small and growing into place as the turn
+   finished. */
+.practice-flip-back .scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+/* The shadow the turning leaf throws across the page it is uncovering. */
+.practice-flip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(30, 16, 76, .3), rgba(30, 16, 76, 0) 45%);
+  opacity: 0;
+  animation: practiceFlipShade .62s ease-out forwards;
+}
+@keyframes practiceFlipFwd {
+  from { transform: perspective(2200px) rotateY(0deg); }
+  to   { transform: perspective(2200px) rotateY(-174deg); }
+}
+@keyframes practiceFlipBack {
+  from { transform: perspective(2200px) rotateY(0deg); }
+  to   { transform: perspective(2200px) rotateY(174deg); }
+}
+@keyframes practiceFlipShade {
+  0%   { opacity: 0; }
+  45%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Nobody should be made dizzy by a page turn. */
+@media (prefers-reduced-motion: reduce) {
+  .practice-flip { display: none; }
+}
+/* Narrow or short screens: one leaf at a time - the art on top, the words and
+   controls under it, and no fold between them. */
+@media (max-width: 900px), (max-height: 620px) {
+  .practice-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    border-radius: 10px;
+  }
+  .practice-page::before { display: none; }
+  .practice-cover::before { display: none; }
+  .practice-cover { border-radius: 16px; }
+  .practice-leaf { padding: clamp(16px, 3vh, 28px) clamp(18px, 4vw, 34px); }
+  .practice-count { color: var(--ink-3); text-shadow: none; }
+}
+.btn.is-done { background: var(--mint); color: var(--ink); }

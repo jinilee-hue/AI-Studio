@@ -463,6 +463,27 @@ const ICON_DRAW = {
       <rect x="20.5" y="8.5" width="7" height="3.2" rx="1.5" fill="#D8C8FF"/>
       <path d="M19.5 22h9M19.5 27h9M19.5 32h6" stroke="#E9A010" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
   },
+  speakerLight() {
+    /* The cone filled solid, not stroked: drawn as an outline it showed the
+       button's own colour through its middle, which read as a white line round
+       the shape. The waves are separate strokes, so they stay waves. */
+    return `
+      <defs>
+        <linearGradient id="gSpkLight" x1="8" y1="9" x2="34" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".66"/>
+        </linearGradient>
+        <linearGradient id="gSpkLightWave" x1="33" y1="13" x2="43" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/>
+        </linearGradient>
+      </defs>
+      <path d="M10 18.4h6.4L27.2 9.4a1.3 1.3 0 0 1 2.2 1v27.2a1.3 1.3 0 0 1-2.2 1l-10.8-9H10a2.5 2.5 0 0 1-2.5-2.5v-5.2A2.5 2.5 0 0 1 10 18.4Z"
+            fill="url(#gSpkLight)" stroke="none"/>
+      <path d="M34.4 18.6c1.7 1.5 2.6 3.4 2.6 5.4s-.9 3.9-2.6 5.4" fill="none"
+            stroke="url(#gSpkLightWave)" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M39.4 13.8c2.9 2.7 4.5 6.3 4.5 10.2s-1.6 7.5-4.5 10.2" fill="none"
+            stroke="url(#gSpkLightWave)" stroke-width="3.1" stroke-linecap="round" opacity=".72"/>`;
+  },
+
   speaker() {
     /* One wave, not two, and the cone taking the room the second one gave up.
        The corners are rounded by stroking the cone in its own fill with a round
