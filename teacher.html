@@ -190,19 +190,12 @@
 .detail-layout {
   position: relative;
   box-sizing: border-box;
-  width: 100%;
   aspect-ratio: 2048 / 1530;
   height: auto;
   max-height: none;
-  /* The drawing keeps a quiet band above its top stroke for the moon
-     and stars; pull that band up so the ruled line sits under the name. */
-  margin: -3.2% 0 0;
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 1.4vh, 16px);
-  /* Inset enough that plates and lines stay inside the drawn vines,
-     book and wand rather than sitting on them. */
-  padding: 11% 12% 26%;
   border: 0;
   background: url("images/result_bg.png") center top / 100% 100% no-repeat;
 }
@@ -324,34 +317,6 @@
     0 0 .06em var(--halo);
   overflow-wrap: anywhere;
   word-break: break-word;
-}
-/* The child's own words, on the product's violet rather than a yellow that
-   belongs to nothing else here. Hidden on the detail page - the lines sit
-   under their own pictures there - but kept for the export to read. The
-   attribute alone loses to the display rule below. */
-.story-panel {
-  flex: none;
-  padding: clamp(18px, 2.2vh, 26px) clamp(20px, 2vw, 30px);
-  background: var(--brand-soft);
-  border: 1.5px solid var(--brand-tint);
-  border-radius: var(--r-lg);
-}
-.story-panel[hidden] { display: none; }
-.story-panel-title {
-  margin-bottom: 10px;
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-}
-.story-lines { display: grid; gap: 8px; }
-.story-lines p {
-  font-size: var(--fs-read);
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--ink);
 }
 
 @media (max-width: 1180px) { .result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -853,13 +818,6 @@
                the corner, rather than a plain panel. -->
           <div class="detail-layout">
             <div id="detailScenes" class="detail-scenes"></div>
-            <!-- The sentences sit under their own pictures now, so the block
-                 that repeated all three below them has gone. Kept in the DOM,
-                 hidden, because the export reads from it. -->
-            <section class="story-panel" hidden>
-              <h2 class="story-panel-title">My Story</h2>
-              <div id="detailStory" class="story-lines"></div>
-            </section>
           </div>
         </div>
       </div>
@@ -948,7 +906,6 @@ const els = {
   downloadPickedBtn: document.querySelector("#downloadPickedBtn"),
   detailName: document.querySelector("#detailName"),
   detailScenes: document.querySelector("#detailScenes"),
-  detailStory: document.querySelector("#detailStory"),
   detailPdfBtn: document.querySelector("#detailPdfBtn"),
   startClassBtn: document.querySelector("#startClassBtn")
 };
@@ -1977,8 +1934,6 @@ function renderStudentDetail() {
         ${escapeHtml(RESULT_STORY[index] || "")}
       </figcaption>
     </figure>`).join("");
-  els.detailStory.innerHTML = RESULT_STORY
-    .map((line) => `<p>${escapeHtml(line)}</p>`).join("");
   fitDetailScenes();
 }
 
