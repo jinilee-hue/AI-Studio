@@ -4607,6 +4607,11 @@ ul { list-style: none; }
 .practice-book {
   display: grid;
   place-items: center;
+  /* The track is told it may not exceed the box: left to size itself it took
+     the cover's ideal width - which comes from the viewport height through the
+     spread's aspect - and grew past the padding, so centring in that oversized
+     track pushed the whole book off to the right. */
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -4614,8 +4619,10 @@ ul { list-style: none; }
      without this the full-bleed art had no height to size itself from and ran
      off the bottom of the screen. */
   --spread: 1.72;
-  /* Room on either side for the page turns to sit off the paper. */
-  padding-inline: clamp(40px, 5vw, 76px);
+  /* No padding: the book is as wide as the other screens' content, and the
+     page turn happens inside the covers rather than swinging out past them,
+     so nothing needs room beside it. */
+  padding-inline: 0;
 }
 /* The binding: a violet hardback with the pages set inside it, so a band of
    cover shows round all four edges. Brand violet rather than a neutral board -
@@ -4631,6 +4638,10 @@ ul { list-style: none; }
      the left and thins on the right as the child reads through it. One leaf a
      page, so the step has to be wide enough to see a single turn. */
   --leaf-step: clamp(7px, .8vw, 12px);
+  /* Each side is as wide as the leaves it actually holds, so the paper slides
+     across the boards as the child reads - which is what an open book really
+     does. Reserving the deepest stack on both sides kept the paper still, but
+     left an empty strip of board beside it on the last spread. */
   --stack: calc(var(--leaf-step) * var(--leaves-r, 0));
   --stack-l: calc(var(--leaf-step) * var(--leaves-l, 0));
   position: relative;
@@ -4643,11 +4654,11 @@ ul { list-style: none; }
   width: auto;
   max-width: min(var(--page-max), 100%);
   aspect-ratio: var(--spread, 1.72);
-  /* Room either side for the leaves: they are cast by the page as stepped
-     shadows, so the page has to sit in from both fore-edges or they spill off
-     the board. Even at head and foot - a deeper foot was tried to give the
-     page's shadow somewhere to fall, and it just left the book looking
-     bottom-heavy. The shadow is drawn inside the page's own area instead. */
+  /* Room either side for the leaves: on the right the pages still to come,
+     cast by the page as stepped shadows that need board to fall on; on the
+     left the pages already read. The left band is only as wide as what has
+     been turned, so the first spread has none and the picture runs right out
+     to the binding instead of meeting a seam down its side. */
   padding:
     var(--board) calc(var(--board) + var(--stack))
     var(--board) calc(var(--board) + var(--stack-l));
@@ -4683,29 +4694,41 @@ ul { list-style: none; }
   top: var(--board);
   bottom: var(--board);
   left: calc(var(--board) + var(--stack-l));
-  /* Stops where the page stops: the stack bands either side of it belong to
-     the leaves and to the cover behind them. */
+  /* Stops where the page stops: the band on the right belongs to the leaves
+     still to come and to the cover behind them. */
   right: calc(var(--board) + var(--stack));
   border-radius: 0;
   background: #FFFFFF;
   box-shadow: 0 2px 4px rgba(40, 24, 96, .22);
 }
-/* The spine itself, visible as a strip of board at the very top and bottom of
-   the fold where the pages do not cover it. */
+/* The head and tail of the fold, where the leaves pull away from the spine and
+   the binding shows through as a small notch. On a real hardback the paper
+   cannot reach the hinge at the very top and bottom, and that pair of notches
+   is what says the pages are sewn in rather than printed on the board. */
 .practice-cover::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  width: clamp(10px, 1.2vw, 18px);
+  width: clamp(16px, 1.9vw, 28px);
   transform: translateX(-50%);
-  background: linear-gradient(90deg,
-    rgba(26, 14, 70, 0) 0%,
-    rgba(26, 14, 70, .3) 40%,
-    rgba(20, 10, 56, .4) 50%,
-    rgba(26, 14, 70, .3) 60%,
-    rgba(26, 14, 70, 0) 100%);
+  background:
+    /* The notch: board showing where the leaves cannot reach the hinge, wide
+       at the very edge and tapering to nothing as it goes in. Sized in
+       percentages of this strip so it stays a soft wedge - an ellipse given a
+       pixel height squared off into a block at the top of the book. */
+    radial-gradient(ellipse 58% 3.4% at 50% 0%,
+      rgba(42, 24, 104, .95) 0%, rgba(42, 24, 104, .55) 55%, rgba(42, 24, 104, 0) 100%),
+    radial-gradient(ellipse 58% 3.4% at 50% 100%,
+      rgba(42, 24, 104, .95) 0%, rgba(42, 24, 104, .55) 55%, rgba(42, 24, 104, 0) 100%),
+    /* The hinge's own shade, deepest along the fold. */
+    linear-gradient(90deg,
+      rgba(26, 14, 70, 0) 0%,
+      rgba(26, 14, 70, .34) 38%,
+      rgba(16, 8, 48, .52) 50%,
+      rgba(26, 14, 70, .34) 62%,
+      rgba(26, 14, 70, 0) 100%);
   pointer-events: none;
   z-index: 3;
 }
@@ -4750,15 +4773,21 @@ ul { list-style: none; }
     linear-gradient(90deg,
       rgba(36, 20, 84, .2) 0px, rgba(36, 20, 84, 0) 14px),
     /* The gutter: a wide soft fall into the fold with a dark line at the
-       bottom of it, not a drawn rule down the middle. */
+       bottom of it, not a drawn rule down the middle. Deep and narrow at the
+       centre, shading out over a long way - that gradient is what makes the
+       paper look curved into the binding rather than creased at it. */
     linear-gradient(90deg,
-      rgba(30, 16, 76, 0) calc(var(--fold) - 62px),
-      rgba(30, 16, 76, .12) calc(var(--fold) - 26px),
-      rgba(30, 16, 76, .34) calc(var(--fold) - 5px),
-      rgba(22, 10, 62, .46) var(--fold),
-      rgba(30, 16, 76, .34) calc(var(--fold) + 5px),
-      rgba(30, 16, 76, .12) calc(var(--fold) + 26px),
-      rgba(30, 16, 76, 0) calc(var(--fold) + 62px)),
+      rgba(30, 16, 76, 0) calc(var(--fold) - 92px),
+      rgba(30, 16, 76, .06) calc(var(--fold) - 62px),
+      rgba(30, 16, 76, .18) calc(var(--fold) - 30px),
+      rgba(26, 13, 70, .42) calc(var(--fold) - 10px),
+      rgba(14, 6, 44, .62) calc(var(--fold) - 2px),
+      rgba(10, 4, 34, .68) var(--fold),
+      rgba(14, 6, 44, .62) calc(var(--fold) + 2px),
+      rgba(26, 13, 70, .42) calc(var(--fold) + 10px),
+      rgba(30, 16, 76, .18) calc(var(--fold) + 30px),
+      rgba(30, 16, 76, .06) calc(var(--fold) + 62px),
+      rgba(30, 16, 76, 0) calc(var(--fold) + 92px)),
     /* The right leaf's own curl: the paper shades as it bends down towards the
        fore-edge, the way the photographed page darkens before its edge. */
     linear-gradient(90deg,
@@ -5060,15 +5089,43 @@ ul { list-style: none; }
     rgba(14, 6, 38, .03) 70%,
     rgba(14, 6, 38, 0) 100%);
 }
+/* The imprint, centred on the white leaf and faded back into it - a watermark
+   pressed into the paper. Kept in colour: drained to grey it read as a smudge
+   rather than as the book's own mark. */
+.practice-mark {
+  position: absolute;
+  /* Above the white leaf, which is itself raised: at a lower layer the paper
+     covered the mark entirely. Still below the sentence and the buttons, so it
+     stays something the page is printed on rather than something on top. */
+  z-index: 2;
+  /* The centre of the paper half. The page runs from the board on the left to
+     (board + band) on the right, with the fold offset to sit on the cover's
+     own centre; the right leaf's middle is halfway between fold and
+     fore-edge. */
+  left: calc(50% + (var(--stack) - var(--stack-l)) / 4 + (100% - var(--board) - var(--stack)) / 4 + (var(--board) + var(--stack-l)) / 4);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(190px, 26%, 400px);
+  height: auto;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+}
+/* The leaves already turned, standing at the left fore-edge. The band is only
+   as wide as the stack it holds, so on the first spread it has no width at all
+   and the picture runs clean out to the binding; from the second page on, the
+   pages read so far pile up beside the art. */
 .practice-stack {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   top: var(--board);
   bottom: var(--board);
   left: var(--board);
   width: var(--stack-l);
   pointer-events: none;
 }
+/* Nothing bleeds into this band any more - it holds turned leaves only, and
+   its width is zero when there are none. */
 .practice-stack-leaf {
   position: absolute;
   top: 0;
@@ -5132,12 +5189,12 @@ ul { list-style: none; }
 .practice-flip.is-fwd {
   right: 0;
   transform-origin: left center;
-  animation: practiceFlipFwd .62s cubic-bezier(.4, .02, .3, 1) forwards;
+  animation: practiceFlipFwd .66s cubic-bezier(.45, .05, .35, 1) forwards;
 }
 .practice-flip.is-back {
   left: 0;
   transform-origin: right center;
-  animation: practiceFlipBack .62s cubic-bezier(.4, .02, .3, 1) forwards;
+  animation: practiceFlipBack .66s cubic-bezier(.45, .05, .35, 1) forwards;
 }
 /* The face of the turning leaf: what was on that half a moment ago. */
 .practice-flip-face {
@@ -5215,6 +5272,35 @@ ul { list-style: none; }
   border-radius: 0;
 }
 /* The shadow the turning leaf throws across the page it is uncovering. */
+/* The leaf's own gutter, shading into the spine as the page below it does.
+   Without it the turning sheet was evenly lit edge to edge, and the gutter
+   appeared all at once when the stage came off - which read as the picture
+   snapping into place rather than settling. */
+.practice-flip-face::after,
+.practice-flip-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Going forward the leaf's face is the right-hand page, so its fold is on the
+   left; its back becomes the left-hand page, with the fold on the right. */
+.practice-flip.is-fwd .practice-flip-face::after,
+.practice-flip.is-back .practice-flip-back::after {
+  background: linear-gradient(90deg,
+    rgba(10, 4, 34, .5) 0,
+    rgba(26, 13, 70, .3) 10px,
+    rgba(30, 16, 76, .12) 34px,
+    rgba(30, 16, 76, 0) 92px);
+}
+.practice-flip.is-fwd .practice-flip-back::after,
+.practice-flip.is-back .practice-flip-face::after {
+  background: linear-gradient(270deg,
+    rgba(10, 4, 34, .5) 0,
+    rgba(26, 13, 70, .3) 10px,
+    rgba(30, 16, 76, .12) 34px,
+    rgba(30, 16, 76, 0) 92px);
+}
 .practice-flip::after {
   content: "";
   position: absolute;
@@ -5222,19 +5308,26 @@ ul { list-style: none; }
   background: linear-gradient(90deg,
     rgba(30, 16, 76, .3), rgba(30, 16, 76, 0) 45%);
   opacity: 0;
-  animation: practiceFlipShade .62s ease-out forwards;
+  animation: practiceFlipShade .66s ease-out forwards;
 }
+/* Turned the full half-circle: stopping short of 180 left the leaf standing a
+   few degrees off the page when the stage was removed, and that last jump to
+   flat read as the picture snapping into place. */
 @keyframes practiceFlipFwd {
   from { transform: perspective(2200px) rotateY(0deg); }
-  to   { transform: perspective(2200px) rotateY(-174deg); }
+  to   { transform: perspective(2200px) rotateY(-180deg); }
 }
 @keyframes practiceFlipBack {
   from { transform: perspective(2200px) rotateY(0deg); }
-  to   { transform: perspective(2200px) rotateY(174deg); }
+  to   { transform: perspective(2200px) rotateY(180deg); }
 }
+/* The shadow the turning leaf throws across the page it is uncovering. It
+   fades out over the last third rather than snapping off at the end, so the
+   page beneath comes up to full light as the leaf settles onto it. */
 @keyframes practiceFlipShade {
   0%   { opacity: 0; }
-  45%  { opacity: 1; }
+  40%  { opacity: 1; }
+  70%  { opacity: .5; }
   100% { opacity: 0; }
 }
 /* Nobody should be made dizzy by a page turn. */

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Studio - Student</title>
-<link rel="stylesheet" href="wsl-core.css?v=141">
+<link rel="stylesheet" href="wsl-core.css?v=161">
 <style>
 /* The student view has no chrome: the lesson owns the whole screen, and the only
    close button in the product is the one on the speech sheet. */
@@ -445,15 +445,19 @@
               </div>
             </div>
               <!-- The leaves already turned, standing at the left fore-edge.
-                   They carry the pictures of the pages read so far, so the
-                   stack shows the story behind the child. Built by
-                   renderPractice: how many there are is where she has got to. -->
+                   The band is only as wide as the stack it holds, so the first
+                   spread has none and the picture runs out to the binding. -->
               <div id="practiceStackPrev" class="practice-stack" aria-hidden="true"></div>
               <!-- The shadow under the picture's half of the spread. A separate
                    element because the two halves need different weights: the
                    art is a printed plate and sits heavily, the facing paper
                    barely lifts at all. -->
               <div id="practiceFoot" class="practice-foot" aria-hidden="true"></div>
+              <!-- The imprint, set along the right fore-edge the way a
+                   publisher's mark runs up a spine. Faint enough to read as
+                   part of the paper rather than as a label on it. -->
+              <img class="practice-mark" src="images/Story-Studio_bi.png"
+                   alt="" aria-hidden="true" draggable="false">
               <!-- The folios belong to the book, not the page: the page clips
                    its overflow to keep the art inside the paper, so anything
                    hung off its edges was cut away. -->
@@ -2450,8 +2454,10 @@ function renderPractice() {
     const artW = els.practiceScene?.getBoundingClientRect().width;
     if (foot && artW) foot.style.setProperty("--art-w", `${Math.round(artW)}px`);
   }
-  /* The turned leaves themselves: a sliver of each picture already read,
-     standing side by side at the left fore-edge, newest against the page. */
+  /* The leaves already turned: a sliver of each picture read so far, standing
+     side by side at the left fore-edge with the newest against the page. On
+     the first spread there are none, the band has no width, and the picture
+     runs clean out to the binding. */
   if (els.practiceStackPrev) {
     const behind = pages.slice(0, state.practiceIndex).reverse();
     els.practiceStackPrev.innerHTML = behind.map((p, i) => {
@@ -2576,7 +2582,24 @@ function runPracticeFlip(step, leaving) {
   stage.appendChild(flip);
   cover.appendChild(stage);
 
-  practiceFlipTimer = setTimeout(() => stage.remove(), 660);
+  /* The half the leaf is travelling towards keeps what was on it until the
+     leaf lands. renderPractice has already put the new page underneath, so
+     without this the arriving picture appeared on the left at once and the
+     leaf then swept the same picture across it - the page showing twice.
+     What the leaf carries on its back is what ends up there. */
+  if (fwd) {
+    if (els.practiceScene) els.practiceScene.innerHTML = sceneArt(leaving.scene);
+  } else if (els.practiceSentence) {
+    els.practiceSentence.textContent = leaving.sentence || "";
+  }
+
+  practiceFlipTimer = setTimeout(() => {
+    stage.remove();
+    /* Put the real page back now the leaf has come down on it. Timed a shade
+       past the animation so the leaf is flat against the page before it goes:
+       removing the stage mid-turn left the picture jumping into place. */
+    renderPractice();
+  }, 700);
 }
 
 async function startPracticeRecording() {

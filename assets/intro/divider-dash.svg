@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 120" preserveAspectRatio="none" fill="none">
+  <!-- One repeat of a dashed rule drawn by hand, in a soft tint of the frame drawing's purple:
+       the dashes differ in length and gap, each bows slightly, and the line
+       sways about a pixel either side of centre. The sway starts and ends at
+       the same place, so the repeats join without a visible seam. -->
+  <g stroke="#9B85D1" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke">
+    <path d="M6.1 4Q6.6 8.5 6.8 13"/>
+    <path d="M7.1 21Q7.1 24.5 6.9 28"/>
+    <path d="M7.1 38Q6.7 43 6.5 48"/>
+    <path d="M6.3 57Q5.9 61 5.6 65"/>
+    <path d="M5.4 73Q5.1 77.5 5 82"/>
+    <path d="M4.8 92Q5.1 95.5 5.2 99"/>
+    <path d="M5.3 108Q5.7 112 5.9 116"/>
+  </g>
+</svg>

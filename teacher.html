@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Studio - Teacher</title>
-<link rel="stylesheet" href="wsl-core.css?v=141">
+<link rel="stylesheet" href="wsl-core.css?v=161">
 <style>
 /* Teacher chrome has no section tabs, so the bar is just brand and controls. */
 .topbar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -140,37 +140,195 @@
 }
 
 /* --- one student's finished story --------------------------------------- */
-.detail-layout {
+/* The child's name over a drawn frame (images/result_bg.png) that holds the
+   three picture-and-sentence sets. The frame keeps the art's own proportions
+   and is sized to the screen; fitDetailScenes() places the sets inside it. The
+   PDF card (drawStoryCard) draws the same page again - change both together. */
+[data-screen="studentDetail"] .screen-head { display: none; }
+[data-screen="studentDetail"] .screen-inner {
+  max-width: min(1680px, 100%);
+  padding-top: 0;
+  gap: 0;
+}
+[data-screen="studentDetail"] .screen-body {
+  /* A width container, so the frame and everything inside it are sized off
+     one measure (cqw) and scale together. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
-  height: 100%;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 0;
+  padding-bottom: 0;
   min-height: 0;
+}
+/* Sized to the height on screen, so the whole drawing - vines, book and wand
+   included - ends just above the bottom edge of the screen. It runs on under
+   the Back and Download buttons, which sit on top of it - only the screen edge
+   may not cut it. 145px is the bar, the name and a small margin; 1.5 turns the height the
+   drawn lines need (89% of the box) back into a width at the art's 2048:1530.
+   Padding and the pull-up are fractions of this same width: plain percentages
+   would be taken from the wider column the frame sits in. */
+[data-screen="studentDetail"] .detail-layout {
+  --frame-w: min(100cqw, calc((100vh - 145px) * 1.5));
+  flex: 0 0 auto;
+  align-self: center;
+  width: var(--frame-w);
+  min-height: 0;
+  /* The drawing's top stroke is 6.7% down the art: lift the box by that much
+     so the line sits straight under the name. */
+  margin: calc(var(--frame-w) * -0.05) auto 0;
+  /* Top and bottom insets run to the drawn border's inner edges - measured off
+     the art's alpha at 11.4% and 89.0% of its height - plus the same
+     margin each side, so the box they leave is centred on the frame's interior
+     and the scenes centre themselves within it. 13% in at the sides keeps the
+     first sentence off the left vine's curl once the sets sit this low. */
+  padding: calc(var(--frame-w) * 0.1054) calc(var(--frame-w) * .13) calc(var(--frame-w) * 0.1025);
+  justify-content: flex-start;
+}
+.detail-layout {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 2048 / 1530;
+  height: auto;
+  max-height: none;
+  /* The drawing keeps a quiet band above its top stroke for the moon
+     and stars; pull that band up so the ruled line sits under the name. */
+  margin: -3.2% 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+  /* Inset enough that plates and lines stay inside the drawn vines,
+     book and wand rather than sitting on them. */
+  padding: 11% 12% 26%;
+  border: 0;
+  background: url("images/result_bg.png") center top / 100% 100% no-repeat;
+}
+/* The child's name alone, centred over their work - the brand was already in
+   the bar at the top of the screen and reading it twice told nobody anything. */
+/* Above the frame rather than inside it: the name belongs to the child, not to
+   the drawing, and lifting it out gives the frame back the height it was
+   spending on a heading. */
+.detail-card-head {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  margin: 0;
+  padding: clamp(14px, 2vh, 24px) 8px 0;
+  line-height: 1;
+}
+.detail-card-name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(36px, 3.6vw, 50px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #2F2A4A;
 }
 .detail-scenes {
   display: grid;
+  /* Sized to its content and centred by auto margins, so the three sets sit in
+     the middle of the frame however long the sentences run. Auto margins rather
+     than justify-content: when the sets are taller than the space the margins
+     fall to zero and they start at the top instead of riding up over the
+     drawn border. */
+  flex: 0 0 auto;
+  /* fitDetailScenes() sets the top - centred, but with the pictures kept off
+     the drawing above them; until it has run they are simply centred. */
+  margin-block: var(--scenes-top, auto) auto;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  flex: 1 1 auto;
+  align-content: start;
+  /* A share of the frame, like the pictures, so the spacing scales with them. */
+  gap: calc(var(--frame-w) * .02);
   min-height: 0;
 }
 .detail-scene {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: clamp(12px, 1.4vh, 18px);
+  /* The full column: picture and sentence share its width, so the sentence
+     wraps at the picture's edges and the space between pictures is the
+     column gap alone. */
+  width: 100%;
   margin: 0;
-  padding: 8px;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--sh-1);
-  overflow: hidden;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  position: relative;
 }
-.detail-scene img {
+/* A hand-drawn dashed rule between two sets, down the middle of the gap that
+   is already there - it marks where one picture-and-sentence ends without
+   pushing the sets further apart. The gap is 2% of the frame, so the rule sits
+   1% of the frame out from this column's edge. Repeated rather than stretched,
+   so the dashes keep their length however tall the sentences make the row;
+   "round" fits a whole number of repeats so no dash is cut off at the end. */
+.detail-scene:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--frame-w) * -.01 - 6px);
+  width: 12px;
+  pointer-events: none;
+  background: url("assets/intro/divider-dash.svg?v=2") center top / 12px 120px;
+  background-repeat: no-repeat round;
+}
+/* A square, the column's width unless fitDetailScenes() has had to make it
+   smaller to keep the sets inside the drawn border. */
+.detail-art {
+  flex: none;
+  width: var(--art-size, 100%);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+}
+.detail-art img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: var(--r-md);
+  border-radius: 18px;
+}
+.detail-line {
+  font-family: var(--font-body);
+  /* The reading size every other screen uses (--fs-read), held to the frame
+     where the screen is too small for it: at 1440 and below the full size
+     ran a sentence to four lines and down onto the drawn book. .0243 of the
+     frame is exactly 33px at 1920, so the cap only bites on smaller screens.
+     The PDF uses the same .0243 - keep the two in step. */
+  font-size: min(var(--fs-read), calc(var(--frame-w) * .0243));
+  font-weight: 600;
+  line-height: 1.5;
+  /* The darkest ink the app has, as the story reads elsewhere: these are the
+     child's own sentences and the grey they were set in made them the faintest
+     thing on their own page. */
+  color: var(--ink);
+  /* A halo in the paper's colour, so a long sentence that runs down over the
+     drawn book or wand stays readable: the drawing is cut back around each
+     letter instead of crossing it. A ring of shadows rather than a text
+     stroke, because shadows always sit behind the letters, in every browser.
+     #F4F2FD is the page behind the frame, sampled where the captions run; the
+     PDF does the same in white, its paper. */
+  --halo: #F4F2FD;
+  text-shadow:
+    .1em 0 var(--halo), .092em .038em var(--halo), .071em .071em var(--halo), .038em .092em var(--halo),
+    0 .1em var(--halo), -.038em .092em var(--halo), -.071em .071em var(--halo), -.092em .038em var(--halo),
+    -.1em 0 var(--halo), -.092em -.038em var(--halo), -.071em -.071em var(--halo), -.038em -.092em var(--halo),
+    0 -.1em var(--halo), .038em -.092em var(--halo), .071em -.071em var(--halo), .092em -.038em var(--halo),
+    0 0 .06em var(--halo);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 /* The child's own words, on the product's violet rather than a yellow that
-   belongs to nothing else here. */
+   belongs to nothing else here. Hidden on the detail page - the lines sit
+   under their own pictures there - but kept for the export to read. The
+   attribute alone loses to the display rule below. */
 .story-panel {
   flex: none;
   padding: clamp(18px, 2.2vh, 26px) clamp(20px, 2vw, 30px);
@@ -178,6 +336,7 @@
   border: 1.5px solid var(--brand-tint);
   border-radius: var(--r-lg);
 }
+.story-panel[hidden] { display: none; }
 .story-panel-title {
   margin-bottom: 10px;
   font-family: var(--font-body);
@@ -683,16 +842,21 @@
     <!-- ============================================= 4. STUDENT DETAIL ==== -->
     <section class="screen" data-screen="studentDetail">
       <div class="screen-inner">
-        <header class="screen-head">
-          <div class="screen-head-copy">
-            <h1 id="detailName">Student</h1>
-          </div>
-        </header>
-
         <div class="screen-body">
+          <!-- The child's name heads the page above the frame, the way a name
+               goes on the top of a sheet before the work starts. -->
+          <div class="detail-card-head">
+            <h1 id="detailName" class="detail-card-name">Student</h1>
+          </div>
+          <!-- The work itself sits in a drawn frame, the way a finished page
+               is pinned up in a classroom: a hand-ruled border with a mark at
+               the corner, rather than a plain panel. -->
           <div class="detail-layout">
             <div id="detailScenes" class="detail-scenes"></div>
-            <section class="story-panel">
+            <!-- The sentences sit under their own pictures now, so the block
+                 that repeated all three below them has gone. Kept in the DOM,
+                 hidden, because the export reads from it. -->
+            <section class="story-panel" hidden>
               <h2 class="story-panel-title">My Story</h2>
               <div id="detailStory" class="story-lines"></div>
             </section>
@@ -752,9 +916,11 @@ const RESULT_SCENES = [
    child writes it: a sentence belongs to the picture it was said about, and the
    card puts it back under that picture. */
 const RESULT_STORY = [
-  "It is a beautiful day. The boy makes a snowman.",
-  "He decorates the snowman with lights.",
-  "Then he makes a wish."
+  /* Each at the 80-character limit a sentence can reach, to check the result
+     page and the PDF hold the longest story a child can write. */
+  "It is a beautiful snowy day in the village. The boy builds a big, round snowman.",
+  "He decorates the snowman with bright lights, a red scarf, and a warm woolly hat.",
+  "Then he closes both eyes and makes a wish that his snowman will stay all winter."
 ];
 /* Who has handed something in. The rest are still working. */
 const SUBMITTED = new Set(["s1", "s2", "s3", "s4", "s5", "s6", "s7"]);
@@ -1285,14 +1451,14 @@ function togglePicked(studentId) {
    ========================================================================= */
 
 /* --- the card ------------------------------------------------------------ */
-/* Printed on every card, so the teacher can tell one lesson's stack from another
-   once they are out of the browser. */
-const LESSON_LABEL = "Story Studio  ·  ECP7 Unit 1 Lesson 10";
-
-/* A4 landscape width at 150dpi, and the same width in points for the PDF's box.
-   The height of both follows the content. */
+/* A4 landscape at 150dpi, and the same page in points for the PDF's box. The
+   card is printed paper, so the page is a real A4 sheet rather than a box cut
+   down to the content - a trimmed page gives a printer nothing to grip and the
+   story ends up against the edge. */
 const CARD_W = 1754;
+const CARD_H = 1240;
 const PDF_W = 842;
+const PDF_H = 595;
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -1307,106 +1473,166 @@ function loadImage(src) {
    next can start below it. */
 /* Pass ctx as null and a measuring context as `measure` to get the height back
    without painting - the panel has to be sized before the text goes on it. */
-function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, measure) {
-  const gauge = ctx || measure;
+/* The PDF is the result screen drawn again at print size: the frame art at its
+   own proportions, the name sitting on its top stroke, the three picture-and-
+   sentence sets centred inside, and the hand-drawn dashes between them. Every
+   measure is the screen's, taken at 1920 wide where the frame is 1358px, and
+   scaled to the frame on this sheet - change the screen and change this. */
+const FRAME_ART_RATIO = 2048 / 1530;
+const SCREEN_FRAME_W = 1358;
+
+/* Word wrap as the screen does it, breaking inside a word only when the word
+   is longer than the whole column (overflow-wrap: anywhere). */
+function wrapLines(ctx, text, maxWidth) {
+  const lines = [];
   let line = "";
-  let cursor = y;
-  text.split(/\s+/).filter(Boolean).forEach((word) => {
+  String(text).split(/\s+/).filter(Boolean).forEach((word) => {
     const next = line ? `${line} ${word}` : word;
-    if (gauge.measureText(next).width > maxWidth && line) {
-      if (ctx) ctx.fillText(line, x, cursor);
-      cursor += lineHeight;
-      line = word;
-    } else {
+    if (ctx.measureText(next).width <= maxWidth) {
       line = next;
+      return;
+    }
+    if (line) lines.push(line);
+    line = "";
+    for (const ch of word) {
+      if (line && ctx.measureText(line + ch).width > maxWidth) {
+        lines.push(line);
+        line = "";
+      }
+      line += ch;
     }
   });
-  if (line) {
-    if (ctx) ctx.fillText(line, x, cursor);
-    cursor += lineHeight;
-  }
-  return cursor;
+  if (line) lines.push(line);
+  return lines;
 }
 
 async function drawStoryCard(student) {
-  const images = await Promise.all(RESULT_SCENES.map(loadImage));
-
-  /* Measured before the canvas exists, because the card is only as tall as its
-     content - a fixed page left a hand's width of blank paper under a
-     two-sentence story. */
-  const pad = 70;
-  const gap = 34;
-  const boxW = (CARD_W - pad * 2 - gap * 2) / 3;
-  const top = pad + 150;
-
-  /* One box per scene, holding the picture and the sentence that was said about
-     it. A white mount above a separate violet panel drew a line between a picture
-     and its own words, and numbered the panels to put them back together again -
-     three scenes should be three things on this card, not six with labels
-     explaining which belongs to which.
-
-     The sentence is inset to the picture's own edges rather than the box's, so
-     the two share a left margin and read as one column. */
-  const inset = 22;
-  const imgW = boxW - inset * 2;
-  const imgH = Math.round(imgW * 0.75);
-  const textGap = 18;
-  const capLineH = 42;
-  const textTop = top + inset + imgH + textGap;
+  const [frame, ...images] = await Promise.all(
+    ["images/result_bg.png", ...RESULT_SCENES].map(loadImage));
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fontBody = cssVar("--font-body") || "Nunito, sans-serif";
   const caption = (index) => String(RESULT_STORY[index] || "").trim();
 
-  const gauge = document.createElement("canvas").getContext("2d");
-  gauge.font = "600 30px Nunito, Segoe UI, sans-serif";
-  /* One height for all three, taken from the longest. Sizing each box to its own
-     sentence ended the three columns at three different depths, which reads as a
-     card that went wrong rather than as three sentences of different lengths. */
-  const capBodyH = RESULT_SCENES.reduce((tallest, _, index) => Math.max(
-    tallest, drawWrapped(null, caption(index), 0, 0, imgW, capLineH, gauge)), 0);
-  const boxH = inset + imgH + textGap + capBodyH + inset;
+  const FW = 1500;
+  const FH = FW / FRAME_ART_RATIO;
+  const k = FW / SCREEN_FRAME_W;   // a fixed screen size, scaled to print
+
+  const nameSize = 50 * k;
+  const nameFont = `800 ${nameSize}px ${fontBody}`;
+  const capSize = 0.0243 * FW;
+  const capFont = `600 ${capSize}px ${fontBody}`;
+  /* Canvas draws a web font only once it has loaded; without this the first
+     export of a session can come out in the fallback face. */
+  await Promise.all([document.fonts.load(nameFont), document.fonts.load(capFont)]);
 
   const canvas = document.createElement("canvas");
   canvas.width = CARD_W;
-  canvas.height = Math.round(top + boxH + pad);
+  canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
-
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.textBaseline = "top";
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  ctx.fillStyle = "#1D1B3C";
-  ctx.font = "700 58px Nunito, Segoe UI, sans-serif";
-  ctx.fillText(student.name, pad, pad);
+  /* Text sits in its line box the way CSS sets it: the font's own ascent and
+     descent, centred in the line height. */
+  const baselineIn = (font, lineH) => {
+    ctx.font = font;
+    const m = ctx.measureText("Hg");
+    const asc = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent;
+    const desc = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent;
+    return (lineH - (asc + desc)) / 2 + asc;
+  };
 
-  ctx.fillStyle = "#918CB4";
-  ctx.font = "700 30px Nunito, Segoe UI, sans-serif";
-  ctx.fillText(LESSON_LABEL, pad, pad + 74);
+  /* The name with the drawing's top stroke straight under it, as on screen
+     (the frame is pulled up 5% of its width), centred on the sheet as one
+     block from the top of the name to the drawing's lowest ink, 95.6% down. */
+  const blockH = nameSize - 0.05 * FW + 0.956 * FH;
+  const nameTop = (CARD_H - blockH) / 2;
+  const frameX = (CARD_W - FW) / 2;
+  const frameY = nameTop + nameSize - 0.05 * FW;
+  ctx.drawImage(frame, frameX, frameY, FW, FH);
 
-  /* Three scenes across, each one box: the picture, and under it the words the
-     child said about that picture, on the violet the story is always shown on. */
+  ctx.textBaseline = "alphabetic";
+  const nameBaseline = nameTop + baselineIn(nameFont, nameSize);
+  ctx.fillStyle = "#2F2A4A";
+  ctx.textAlign = "center";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${-0.02 * nameSize}px`;
+  ctx.fillText(student.name, CARD_W / 2, nameBaseline);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.textAlign = "left";
+
+  /* Inside the frame: the screen's insets, which leave a box centred on the
+     drawn border's interior, and the three sets centred in that box. */
+  const boxX = frameX + 0.13 * FW;
+  const colGap = 0.02 * FW;
+  const colW = (0.74 * FW - 2 * colGap) / 3;
+  const capGap = 14.7 * k;
+  const lineH = 1.5 * capSize;
+
+  ctx.font = capFont;
+  const captions = RESULT_SCENES.map((_, index) => wrapLines(ctx, caption(index), colW));
+  /* Placed and sized by the same rule as the screen. */
+  const fit = fitScenes(FH, colW, capGap, captions.map((lines) => lines.length * lineH), 0.005 * FW);
+  const art = fit.art;
+  const rowTop = frameY + fit.top;
+  const rowH = art + capGap + Math.max(0, ...captions.map((lines) => lines.length)) * lineH;
+  const capBaseline = baselineIn(capFont, lineH);
+
   images.forEach((img, index) => {
-    const x = pad + index * (boxW + gap);
-
-    ctx.fillStyle = "#F0EBFF";
-    ctx.strokeStyle = "#E4DBFC";
-    ctx.lineWidth = 3;
-    roundRect(ctx, x, top, boxW, boxH, 26);
-    ctx.fill();
-    ctx.stroke();
-
+    const x = boxX + index * (colW + colGap);
+    const artX = x + (colW - art) / 2;
     ctx.save();
-    roundRect(ctx, x + inset, top + inset, imgW, imgH, 16);
+    roundRect(ctx, artX, rowTop, art, art, 18 * k);
     ctx.clip();
-    /* Cover, so a portrait source is not squashed into a landscape frame. */
-    const scale = Math.max(imgW / img.width, imgH / img.height);
+    /* Cover, so a picture that is not square is cropped rather than squashed. */
+    const scale = Math.max(art / img.width, art / img.height);
     const w = img.width * scale;
     const h = img.height * scale;
-    ctx.drawImage(img, x + inset + (imgW - w) / 2, top + inset + (imgH - h) / 2, w, h);
+    ctx.drawImage(img, artX + (art - w) / 2, rowTop + (art - h) / 2, w, h);
     ctx.restore();
 
-    ctx.fillStyle = "#1D1B3C";
-    ctx.font = "600 30px Nunito, Segoe UI, sans-serif";
-    drawWrapped(ctx, caption(index), x + inset, textTop, imgW, capLineH);
+    ctx.font = capFont;
+    ctx.fillStyle = cssVar("--ink") || "#1D1B3C";
+    /* The screen's halo, in this sheet's white: every line stroked first, so
+       the halo sits behind the letters and cuts the drawing back around them. */
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 0.2 * capSize;
+    ctx.lineJoin = "round";
+    const baselines = captions[index].map((_, i) => rowTop + art + capGap + i * lineH + capBaseline);
+    captions[index].forEach((line, i) => ctx.strokeText(line, x, baselines[i]));
+    captions[index].forEach((line, i) => ctx.fillText(line, x, baselines[i]));
   });
+
+  /* The hand-drawn dashes between the sets, from the drawing the screen
+     repeats: tiles 12 wide and about 120 tall, a whole number of them down the
+     row, the stroke kept at its drawn width rather than stretched with them.
+     A decoration, so a failed fetch leaves it out rather than the download. */
+  try {
+    const svgText = await fetch("assets/intro/divider-dash.svg?v=2").then((r) => {
+      if (!r.ok) throw new Error(`divider ${r.status}`);
+      return r.text();
+    });
+    const svg = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const strokes = svg.querySelector("g");
+    const dashes = [...svg.querySelectorAll("path")].map((el) => new Path2D(el.getAttribute("d")));
+    const tiles = Math.max(1, Math.round(rowH / (120 * k)));
+    const tileH = rowH / tiles;
+    ctx.save();
+    ctx.strokeStyle = strokes.getAttribute("stroke");
+    ctx.lineWidth = parseFloat(strokes.getAttribute("stroke-width")) * k;
+    ctx.lineCap = "round";
+    for (let gap = 0; gap < images.length - 1; gap += 1) {
+      const left = boxX + gap * (colW + colGap) + colW + colGap / 2 - 6 * k;
+      for (let t = 0; t < tiles; t += 1) {
+        const path = new Path2D();
+        const m = new DOMMatrix().translate(left, rowTop + t * tileH).scale(k, tileH / 120);
+        dashes.forEach((d) => path.addPath(d, m));
+        ctx.stroke(path);
+      }
+    }
+    ctx.restore();
+  } catch (error) {
+    console.warn("Story card: dividers left out", error);
+  }
 
   return canvas;
 }
@@ -1443,12 +1669,15 @@ function jpegToPdf(jpeg, pixelW, pixelH) {
   startObject();
   putText("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
 
-  /* The page takes the picture's own shape, scaled to A4 width - a fixed page
-     would leave blank paper under a short story. */
-  const pageH = Math.round((PDF_W * pixelH) / pixelW);
+  /* A full A4 sheet, with the card centred on it: sized to the picture the
+     page came out whatever shape the story happened to be, and printed with no
+     margin at all. */
+  const drawW = PDF_W;
+  const drawH = Math.round((PDF_W * pixelH) / pixelW);
+  const offsetY = Math.round((PDF_H - drawH) / 2);
 
   startObject();
-  putText(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${pageH}]`
+  putText(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${PDF_H}]`
     + " /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
 
   startObject();
@@ -1457,7 +1686,7 @@ function jpegToPdf(jpeg, pixelW, pixelH) {
   put(jpeg);
   putText("\nendstream\nendobj\n");
 
-  const content = `q ${PDF_W} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
+  const content = `q ${drawW} 0 0 ${drawH} 0 ${offsetY} cm /Im0 Do Q\n`;
   startObject();
   putText(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
 
@@ -1562,6 +1791,19 @@ function makeZip(files, now) {
 }
 
 /* --- the click ---------------------------------------------------------- */
+/* Opened straight off the disk, the pictures taint the canvas and the browser
+   refuses to export it - the download then fails with nothing on screen to say
+   why. Caught here so the message names the actual problem. */
+function exportBlocked() {
+  if (window.location.protocol !== "file:") return false;
+  window.alert(
+    "Downloads do not work when this page is opened directly from a folder.\n\n" +
+    "Open it through the school server instead - the address should begin with " +
+    "http://, not file://."
+  );
+  return true;
+}
+
 function canvasToJpeg(canvas) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -1592,7 +1834,7 @@ function saveBlob(blob, filename) {
 let exportRunning = false;
 
 async function exportStudents(ids) {
-  if (!ids.length || exportRunning) return;
+  if (!ids.length || exportRunning || exportBlocked()) return;
   exportRunning = true;
   setExportBusy(true);
 
@@ -1630,7 +1872,7 @@ async function exportStudents(ids) {
    teacher and the thing they asked for. */
 async function exportOneStudent() {
   const student = CLASS_ROSTER.find((entry) => entry.id === state.openStudent);
-  if (!student || exportRunning) return;
+  if (!student || exportRunning || exportBlocked()) return;
   exportRunning = true;
   setDetailBusy(true);
 
@@ -1666,18 +1908,78 @@ function setExportBusy(busy) {
 
 
 /* --------------------------------------------------------------- detail -- */
+/* --- fitting the three sets into the drawn frame ------------------------ */
+/* Measured off images/result_bg.png's alpha, as fractions of the frame's
+   height: the lowest drawn ink above each of the three columns, and the inner
+   edge of the drawn border along the bottom. Re-measure if the art changes. */
+const FRAME_CLEAR_TOP = [0.2255, 0.1386, 0.2353];
+const FRAME_INNER_BOTTOM = 0.8895;
+/* Halfway between the drawn border's inner edges, 11.4% and 89.0% down. */
+const FRAME_MIDDLE = 0.502;
+
+/* Where the three sets sit in the frame. The pictures keep their full size
+   and stay off the drawing above them; the sets are centred when that allows,
+   and a long story runs down over the book and the wand at the bottom - the
+   sentences carry a halo in the paper's colour, so they read over the drawing.
+   Only if the sets are taller than the whole space inside the drawn border do
+   the pictures get smaller. Lengths in any one unit; the screen and the PDF
+   both use it. */
+function fitScenes(frameH, colW, gap, captionHeights, margin) {
+  const top = Math.max(...FRAME_CLEAR_TOP.map((f) => f * frameH)) + margin;
+  const bottom = FRAME_INNER_BOTTOM * frameH - margin;
+  const captions = Math.max(...captionHeights);
+  const art = Math.max(0, Math.min(colW, bottom - top - gap - captions));
+  const height = art + gap + captions;
+  const middle = FRAME_MIDDLE * frameH - height / 2;
+  return { art, top: Math.max(top, Math.min(middle, bottom - height)) };
+}
+
+function fitDetailScenes() {
+  const frame = document.querySelector(".detail-layout");
+  const scenes = els.detailScenes;
+  if (!frame || !scenes) return;
+  const box = frame.getBoundingClientRect();
+  if (!box.width) return;   // the screen is not showing
+  const sets = [...scenes.querySelectorAll(".detail-scene")];
+  const lines = sets.map((set) => set.querySelector(".detail-line"));
+  if (sets.length !== FRAME_CLEAR_TOP.length || lines.some((line) => !line)) return;
+  const fit = fitScenes(box.height, sets[0].getBoundingClientRect().width,
+    parseFloat(getComputedStyle(sets[0]).rowGap) || 0,
+    lines.map((line) => line.getBoundingClientRect().height), box.width * 0.005);
+  scenes.style.setProperty("--art-size", `${fit.art}px`);
+  scenes.style.setProperty("--scenes-top", `${fit.top - parseFloat(getComputedStyle(frame).paddingTop)}px`);
+}
+
+/* Again whenever the frame changes size - which includes the screen being
+   shown - and once the web font has arrived, since it sets the line breaks. */
+if ("ResizeObserver" in window) {
+  const frameEl = document.querySelector(".detail-layout");
+  if (frameEl) new ResizeObserver(() => fitDetailScenes()).observe(frameEl);
+}
+document.fonts?.ready.then(fitDetailScenes);
+document.fonts?.addEventListener?.("loadingdone", fitDetailScenes);
+
 function renderStudentDetail() {
   if (!els.detailScenes || !state.openStudent) return;
   const student = CLASS_ROSTER.find((entry) => entry.id === state.openStudent);
   if (!student) return;
 
   els.detailName.textContent = student.name;
+  /* Each picture carries its own line, the way a picture book sets a caption
+     under the plate it belongs to - the sentences were in one block below all
+     three, so nothing said which line went with which scene. */
   els.detailScenes.innerHTML = RESULT_SCENES.map((src, index) => `
     <figure class="detail-scene">
-      <img src="${src}" alt="Scene ${index + 1} of ${escapeHtml(student.name)}'s story" draggable="false">
+      <div class="detail-art">
+        <img src="${src}" alt="Scene ${index + 1} of ${escapeHtml(student.name)}'s story" draggable="false">
+      </div>
+      <figcaption class="detail-line">
+        ${escapeHtml(RESULT_STORY[index] || "")}
+      </figcaption>
     </figure>`).join("");
   els.detailStory.innerHTML = RESULT_STORY
     .map((line) => `<p>${escapeHtml(line)}</p>`).join("");
+  fitDetailScenes();
 }
 
 function renderAll() {
