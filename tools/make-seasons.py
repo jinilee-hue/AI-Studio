@@ -25,7 +25,9 @@ SEASONS = [
 VIDEO_RE = re.compile(
     r'<video class="wl-bg" src="images/spring\.mp4" poster="images/spring_start\.webp"')
 STAGE_RE = re.compile(r'background-image: url\("images/spring_start\.webp"\);')
-TITLE_RE = re.compile(r'<title>Wonder Story Lab - Teacher</title>')
+# Whatever the product is called in the master's title. Spelling the name out
+# here stopped the script dead when Wonder Story Lab became Story Studio.
+TITLE_RE = re.compile(r'<title>([^<]+?) - Teacher</title>')
 AMBIENCE_RE = re.compile(
     r'  ambienceTrack = new Audio\("images/spring_ambience\.m4a"\);\n'
     r'  ambienceTrack\.loop = true;\n'
@@ -56,28 +58,36 @@ VIDEO_NONE = (
 
 
 def build(season, label, src):
-    """Return (html, swaps_made, has_video, has_ambience) for one season."""
+    """Return (html, missing_swaps, has_video, has_ambience) for one season.
+
+    missing_swaps names each swap whose markup was not found in the master, so
+    a failed run says which one to update rather than only how many.
+    """
     has_video = os.path.exists(os.path.join(ROOT, "images", season + ".mp4"))
     has_amb = os.path.exists(os.path.join(ROOT, "images", season + "_ambience.m4a"))
-    swaps = 0
+    missing = []
 
     video = (VIDEO_TMPL if has_video else VIDEO_NONE).format(season=season)
     out, n = VIDEO_RE.subn(lambda m: video, src)
-    swaps += n
+    if not n:
+        missing.append("cover video")
 
     out, n = STAGE_RE.subn(
         'background-image: url("images/%s_start.webp");' % season, out)
-    swaps += n
+    if not n:
+        missing.append("stage still")
 
     ambience = (AMBIENCE_TMPL if has_amb else AMBIENCE_NONE).format(season=season)
     out, n = AMBIENCE_RE.subn(lambda m: ambience, out)
-    swaps += n
+    if not n:
+        missing.append("ambience")
 
     out, n = TITLE_RE.subn(
-        '<title>Wonder Story Lab - Teacher (%s)</title>' % label, out)
-    swaps += n
+        lambda m: "<title>%s - Teacher (%s)</title>" % (m.group(1), label), out)
+    if not n:
+        missing.append("title")
 
-    return out, swaps, has_video, has_amb
+    return out, missing, has_video, has_amb
 
 
 def main():
@@ -87,12 +97,12 @@ def main():
         src = handle.read()
 
     for season, label in SEASONS:
-        out, swaps, has_video, has_amb = build(season, label, src)
-        if swaps < 4:
+        out, missing, has_video, has_amb = build(season, label, src)
+        if missing:
             sys.exit(
-                "teacher.html no longer matches the cover markup this script "
-                "rewrites (%d of 4 swaps for %s). Update tools/make-seasons.py "
-                "to match the new markup." % (swaps, season))
+                "teacher.html no longer matches the markup this script rewrites "
+                "(%s not found for %s). Update tools/make-seasons.py to match "
+                "the new markup." % (", ".join(missing), season))
         dst = os.path.join(ROOT, "teacher-%s.html" % season)
         with open(dst, "w", encoding="utf-8") as handle:
             handle.write(out)
