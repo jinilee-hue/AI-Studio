@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Studio - Teacher (Winter)</title>
-<link rel="stylesheet" href="wsl-core.css?v=161">
+<link rel="stylesheet" href="wsl-core.css?v=164">
 <style>
 /* Teacher chrome has no section tabs, so the bar is just brand and controls. */
 .topbar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -276,6 +276,11 @@
 /* A square, the column's width unless fitDetailScenes() has had to make it
    smaller to keep the sets inside the drawn border. */
 .detail-art {
+  /* Holds the "AI-generated" label on the picture's corner; the PDF draws it
+     at the same share of the frame. */
+  position: relative;
+  --ai-mark-size: clamp(11px, calc(var(--frame-w) * .0096), 15px);
+  --ai-mark-inset: clamp(8px, calc(var(--frame-w) * .0074), 12px);
   flex: none;
   width: var(--art-size, 100%);
   aspect-ratio: 1 / 1;
@@ -865,11 +870,18 @@ const CLASS_ROSTER = [
    TODO: read this from the child's saved work. */
 const CLASS1_DONE = new Set(["s1", "s2", "s4", "s5", "s7", "s9"]);
 
+/* ai: drawn by the AI, so the picture carries the "AI-generated" label. */
 const RESULT_SCENES = [
-  "assets/Base%20Image%201.jpg",
-  "assets/My%20Generated%20Scene_1.png",
-  "assets/Base%20Image%202.jpg"
+  { src: "assets/Base%20Image%201.jpg", ai: false },
+  { src: "assets/My%20Generated%20Scene_1.png", ai: true },
+  { src: "assets/Base%20Image%202.jpg", ai: false }
 ];
+
+/* The label on every AI-drawn picture, here and on the printed card - the
+   student page carries the same one, keep the two in step. */
+const AI_MARK_TEXT = "AI-generated";
+const AI_MARK_STAR = "M8 1.2c.45 3.4 2 5.3 5.4 5.8-3.4.5-4.95 2.4-5.4 5.8-.45-3.4-2-5.3-5.4-5.8 3.4-.5 4.95-2.4 5.4-5.8Z";
+const AI_MARK_MARKUP = `<span class="ai-mark" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="${AI_MARK_STAR}" fill="currentColor"/></svg>${AI_MARK_TEXT}</span>`;
 /* One entry per scene, in the same order as RESULT_SCENES - which is how the
    child writes it: a sentence belongs to the picture it was said about, and the
    card puts it back under that picture. */
@@ -1313,7 +1325,7 @@ function renderResults() {
   els.resultGrid.innerHTML = CLASS_ROSTER.map((student) => {
     const done = SUBMITTED.has(student.id);
     const thumb = done
-      ? `<img class="result-thumb" src="${RESULT_SCENES[0]}" alt="" draggable="false">`
+      ? `<img class="result-thumb" src="${RESULT_SCENES[0].src}" alt="" draggable="false">`
       : '<div class="result-thumb is-waiting">Not submitted yet</div>';
 
     /* Two jobs, one card: browsing, it opens the student; choosing, it picks
@@ -1463,7 +1475,7 @@ function wrapLines(ctx, text, maxWidth) {
 
 async function drawStoryCard(student) {
   const [frame, ...images] = await Promise.all(
-    ["images/result_bg.png", ...RESULT_SCENES].map(loadImage));
+    ["images/result_bg.png", ...RESULT_SCENES.map((scene) => scene.src)].map(loadImage));
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const fontBody = cssVar("--font-body") || "Nunito, sans-serif";
   const caption = (index) => String(RESULT_STORY[index] || "").trim();
@@ -1544,6 +1556,10 @@ async function drawStoryCard(student) {
     const h = img.height * scale;
     ctx.drawImage(img, artX + (art - w) / 2, rowTop + (art - h) / 2, w, h);
     ctx.restore();
+    if (RESULT_SCENES[index].ai) {
+      drawAiMark(ctx, artX + 0.0074 * FW, rowTop + 0.0074 * FW, 0.0096 * FW, fontBody,
+        [img, artX + (art - w) / 2, rowTop + (art - h) / 2, w, h]);
+    }
 
     ctx.font = capFont;
     ctx.fillStyle = cssVar("--ink") || "#1D1B3C";
@@ -1590,6 +1606,83 @@ async function drawStoryCard(student) {
   }
 
   return canvas;
+}
+
+/* The "AI-generated" label as the screen shows it - smoked glass with a white
+   star, top-left on the picture - so it goes home on the printed card too.
+   Canvas has no backdrop-filter, so the glass is built by hand: the picture is
+   drawn again inside the pill, blurred and saturated as the screen's
+   backdrop-filter does it, then tinted. backdrop is [img, x, y, w, h], where
+   the picture was drawn. Sizes are the screen's, in ems of the label's text. */
+function drawAiMark(ctx, x, y, size, fontFamily, backdrop) {
+  ctx.save();
+  ctx.font = `800 ${size}px ${fontFamily}`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${0.02 * size}px`;
+  const glyph = 1.1 * size;
+  const gap = 0.3 * size;
+  const padLeft = 0.6 * size;
+  const padRight = 0.75 * size;
+  const h = 1.2 * size + 0.6 * size;
+  const w = padLeft + glyph + gap + ctx.measureText(AI_MARK_TEXT).width + padRight;
+  const r = h / 2;
+
+  /* Its own soft drop shadow, cast before the glass goes on. */
+  ctx.save();
+  ctx.shadowColor = "rgba(20, 10, 60, .18)";
+  ctx.shadowBlur = 0.66 * size;
+  ctx.shadowOffsetY = 0.16 * size;
+  roundRect(ctx, x, y, w, h, r);
+  ctx.fillStyle = "rgba(28, 16, 72, .36)";
+  ctx.fill();
+  ctx.restore();
+
+  /* The frosted picture behind the glass. Skipped where canvas filters are
+     not supported - the tint alone still carries the text. */
+  ctx.save();
+  roundRect(ctx, x, y, w, h, r);
+  ctx.clip();
+  if (backdrop && "filter" in ctx) {
+    const [img, ix, iy, iw, ih] = backdrop;
+    ctx.filter = `blur(${(14 / 13) * size}px) saturate(170%)`;
+    ctx.drawImage(img, ix, iy, iw, ih);
+    ctx.filter = "none";
+  }
+  ctx.fillStyle = "rgba(28, 16, 72, .36)";
+  ctx.fillRect(x, y, w, h);
+  const sheen = ctx.createLinearGradient(0, y, 0, y + h);
+  sheen.addColorStop(0, "rgba(255, 255, 255, .14)");
+  sheen.addColorStop(1, "rgba(255, 255, 255, .04)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+
+  /* The rim: a faint line all round and a brighter catch-light on the top. */
+  ctx.save();
+  roundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r - 0.5);
+  ctx.strokeStyle = "rgba(255, 255, 255, .2)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  roundRect(ctx, x, y, w, h, r);
+  ctx.clip();
+  ctx.fillStyle = "rgba(255, 255, 255, .5)";
+  ctx.fillRect(x, y, w, Math.max(1, 0.08 * size));
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 8, 40, .45)";
+  ctx.shadowBlur = 0.15 * size;
+  ctx.shadowOffsetY = 0.08 * size;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.save();
+  ctx.translate(x + padLeft, y + (h - glyph) / 2);
+  ctx.scale(glyph / 16, glyph / 16);
+  ctx.fill(new Path2D(AI_MARK_STAR));
+  ctx.restore();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(AI_MARK_TEXT, x + padLeft + glyph + gap, y + h / 2 + 0.04 * size);
+  ctx.restore();
+  ctx.restore();
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -1923,10 +2016,11 @@ function renderStudentDetail() {
   /* Each picture carries its own line, the way a picture book sets a caption
      under the plate it belongs to - the sentences were in one block below all
      three, so nothing said which line went with which scene. */
-  els.detailScenes.innerHTML = RESULT_SCENES.map((src, index) => `
+  els.detailScenes.innerHTML = RESULT_SCENES.map((scene, index) => `
     <figure class="detail-scene">
       <div class="detail-art">
-        <img src="${src}" alt="Scene ${index + 1} of ${escapeHtml(student.name)}'s story" draggable="false">
+        <img src="${scene.src}" alt="Scene ${index + 1} of ${escapeHtml(student.name)}'s story${scene.ai ? " (AI-generated)" : ""}" draggable="false">
+        ${scene.ai ? AI_MARK_MARKUP : ""}
       </div>
       <figcaption class="detail-line">
         ${escapeHtml(RESULT_STORY[index] || "")}

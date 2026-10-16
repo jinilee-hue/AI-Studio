@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story Studio - Student</title>
-<link rel="stylesheet" href="wsl-core.css?v=161">
+<link rel="stylesheet" href="wsl-core.css?v=164">
 <style>
 /* The student view has no chrome: the lesson owns the whole screen, and the only
    close button in the product is the one on the speech sheet. */
@@ -319,21 +319,14 @@
         <div class="screen-body">
           <div class="final-layout">
             <div id="reviewScenes" class="final-scenes"></div>
-            <!-- One story until Magic is pressed. The AI column then opens
-                 beside it - side by side is the whole point, the child reads the
-                 difference instead of being told about it. -->
-            <section id="storyPanel" class="story-panel">
+            <!-- The child's own story, as written. Magic is offered on each
+                 sentence while it is being written, not on the finished story. -->
+            <section class="story-panel">
               <div class="story-col">
                 <div class="story-col-head">
                   <h2 class="story-panel-title">My Story</h2>
                 </div>
                 <div id="reviewParagraph" class="story-lines scroll-y"></div>
-              </div>
-              <div id="aiStoryCol" class="story-col is-ai" hidden>
-                <div class="story-col-head">
-                  <span class="magic-tag"><span data-icon="wand" aria-hidden="true"></span> Magic</span>
-                </div>
-                <div id="reviewAiParagraph" class="story-lines scroll-y" aria-live="polite"></div>
               </div>
             </section>
           </div>
@@ -347,7 +340,6 @@
           </div>
           <button id="reviewEditBtn" class="btn ghost" type="button" data-go="storyBuilder"><span data-icon="chevronLeft"></span> Edit</button>
           <div class="foot-actions">
-            <button id="magicBtn" class="btn blue" type="button"><span data-icon="wand"></span> Magic</button>
             <button id="submitStoryBtn" class="btn primary" type="button">Submit <span data-icon="chevronRight"></span></button>
             <!-- Takes over once the story is in. Submitting leaves every other
                  control disabled on purpose - the story is final - so without
@@ -819,9 +811,6 @@ const state = {
   tellStory: null,
   scriptedShown: new Set(),
   savedSentences: {},
-  aiStoryVariant: 0,
-  aiStoryShown: false,
-  aiStoryBusy: false,
   storySubmitted: false,
   portfolioTab: "all",
   portfolio: [],
@@ -867,10 +856,6 @@ const els = {
   useSentenceBtn: document.querySelector("#useSentenceBtn"),
   reviewScenes: document.querySelector("#reviewScenes"),
   reviewParagraph: document.querySelector("#reviewParagraph"),
-  reviewAiParagraph: document.querySelector("#reviewAiParagraph"),
-  storyPanel: document.querySelector("#storyPanel"),
-  aiStoryCol: document.querySelector("#aiStoryCol"),
-  magicBtn: document.querySelector("#magicBtn"),
   reviewEditBtn: document.querySelector("#reviewEditBtn"),
   submitStoryBtn: document.querySelector("#submitStoryBtn"),
   afterSubmitBtn: document.querySelector("#afterSubmitBtn"),
@@ -1374,9 +1359,32 @@ function getFinalSceneIds() {
 
 function getFinalScenes() { return getFinalSceneIds().map(getScene).filter(Boolean); }
 
+/* "AI-generated" on every picture the AI drew, wherever it is shown, so a
+   generated picture can always be told from one the lesson gave. The label is
+   for the eye; the picture's own alt text says it for a screen reader. The
+   teacher's page carries the same label - keep the two in step. */
+const AI_MARK_MARKUP = `<span class="ai-mark" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 1.2c.45 3.4 2 5.3 5.4 5.8-3.4.5-4.95 2.4-5.4 5.8-.45-3.4-2-5.3-5.4-5.8 3.4-.5 4.95-2.4 5.4-5.8Z" fill="currentColor"/></svg>AI-generated</span>`;
+
+function isAiPicture(scene) {
+  return scene?.tag === "AI" && Boolean(scene.imageSrc);
+}
+
+function pictureAlt(scene) {
+  return isAiPicture(scene) ? `${scene.name} (AI-generated)` : (scene?.name ?? "");
+}
+
+/* For a picture whose source is swapped in place rather than re-rendered: the
+   label has to come and go with the picture it names. */
+function syncAiMark(box, scene) {
+  if (!box) return;
+  const mark = box.querySelector(":scope > .ai-mark");
+  if (isAiPicture(scene) && !mark) box.insertAdjacentHTML("beforeend", AI_MARK_MARKUP);
+  else if (!isAiPicture(scene) && mark) mark.remove();
+}
+
 function sceneImageMarkup(scene) {
   if (scene?.imageSrc) {
-    return `<img class="generated-scene-image" src="${scene.imageSrc}" alt="${escapeHtml(scene.name)}" draggable="false" onerror="this.style.display='none'">`;
+    return `<img class="generated-scene-image" src="${scene.imageSrc}" alt="${escapeHtml(pictureAlt(scene))}" draggable="false" onerror="this.style.display='none'">${isAiPicture(scene) ? AI_MARK_MARKUP : ""}`;
   }
   if (scene?.id === aiPlaceholder.id) {
     return `<img class="ai-placeholder-image" src="assets/my-idea-placeholder.png" alt="" draggable="false" onerror="this.style.display='none'">`;
@@ -1676,7 +1684,7 @@ function renderAiOptions() {
          </button>`
       : "";
     els.aiOptions.innerHTML = `
-      <div class="result-frame is-filled" role="img" aria-label="${escapeHtml(scene.name)}">
+      <div class="result-frame is-filled" role="img" aria-label="${escapeHtml(pictureAlt(scene))}">
         ${sceneImageMarkup(scene)}
       </div>
       <div class="ai-actions">
@@ -2403,8 +2411,9 @@ function renderPractice() {
   if (liveImg && nextSrc) {
     if (liveImg.getAttribute("src") !== nextSrc) {
       liveImg.setAttribute("src", nextSrc);
-      liveImg.setAttribute("alt", page.scene.name ?? "");
+      liveImg.setAttribute("alt", pictureAlt(page.scene));
     }
+    syncAiMark(liveImg.parentElement, page.scene);
   } else {
     els.practiceScene.innerHTML = sceneArt(page.scene);
   }
@@ -2961,101 +2970,6 @@ function correctStorySentenceLocally(value) {
 }
 
 /* ================================================= REVIEW / SUBMIT === */
-/* The AI retelling. The child's own words stay the spine of it - every pass
-   starts from their sentences again, never from the last AI draft, so pressing
-   Magic twice gives a different retelling rather than a compounded one.
-   Three variants, so the button always has somewhere new to go. */
-const AI_STORY_VARIANTS = [
-  {
-    openers: ["One cold winter morning,", "A little later,", "At the very end,"],
-    tails: [
-      "and the whole village sparkled under the soft white snow",
-      "while tiny snowflakes danced in the freezing air",
-      "and everyone smiled with warm, happy hearts"
-    ]
-  },
-  {
-    openers: ["On a bright snowy day,", "Soon after that,", "Finally,"],
-    tails: [
-      "and the frosty rooftops glowed like sugar in the morning light",
-      "as the cold wind whispered through the quiet street",
-      "and the day ended with laughter that nobody wanted to stop"
-    ]
-  },
-  {
-    openers: ["Once, in a small snowy town,", "Then, without waiting,", "In the end,"],
-    tails: [
-      "and every window shone with a tiny golden light",
-      "while the snow crunched softly under two busy boots",
-      "and it became a story worth telling again and again"
-    ]
-  }
-];
-
-/* Plain words traded for fuller ones. "snowman" runs before "snow" so the word
-   boundary keeps them apart. */
-const AI_WORD_UPGRADES = [
-  [/\bsnowman\b/gi, "cheerful snowman"],
-  [/\bsnow\b/gi, "soft white snow"],
-  [/\bbig\b/gi, "enormous"],
-  [/\bsmall\b/gi, "tiny"],
-  [/\bhappy\b/gi, "joyful"],
-  [/\bsad\b/gi, "gloomy"],
-  [/\bnice\b/gi, "wonderful"],
-  [/\bgood\b/gi, "amazing"],
-  [/\bcold\b/gi, "freezing"],
-  [/\bfriend\b/gi, "best friend"],
-  [/\bhouse\b/gi, "cozy house"],
-  [/\bboy\b/gi, "little boy"],
-  [/\bgirl\b/gi, "little girl"],
-  [/\bran\b/gi, "raced"],
-  [/\bwent\b/gi, "hurried"],
-  [/\bsaw\b/gi, "spotted"],
-  [/\bmade\b/gi, "carefully made"],
-  [/\bhat\b/gi, "bright red hat"],
-  [/\bscarf\b/gi, "long woolly scarf"]
-];
-
-function enrichStoryText(value, variantIndex) {
-  const source = String(value || "").trim();
-  if (!source) return "";
-
-  const variant = AI_STORY_VARIANTS[variantIndex % AI_STORY_VARIANTS.length];
-  const sentences = (source.match(/[^.!?]+[.!?]*/g) || [source])
-    .map((sentence) => sentence.trim())
-    .filter(Boolean);
-
-  return sentences.map((sentence, index) => {
-    /* Spelling and grammar first - the same pass the child already saw while
-       writing - then the words that carry the picture. */
-    const corrected = correctStorySentenceLocally(sentence).text;
-    const mark = /[.!?]$/.test(corrected) ? corrected.slice(-1) : ".";
-    let body = corrected.replace(/[.!?]+$/, "").trim();
-    AI_WORD_UPGRADES.forEach(([pattern, replacement]) => {
-      body = body.replace(pattern, replacement);
-    });
-
-    /* "a enormous snowman" - swapping the word changes the article it needs. */
-    body = body.replace(/\b(a|an|A|An)\s+([A-Za-z][\w'-]*)/g, (match, article, word) => {
-      const wantsAn = /^[aeiou]/i.test(word) && !/^(uni|use|user|one|euro)/i.test(word);
-      const corrected = wantsAn ? "an" : "a";
-      return `${/^[A-Z]/.test(article) ? corrected[0].toUpperCase() + corrected.slice(1) : corrected} ${word}`;
-    });
-
-    /* A sentence that already opens on a time gets no second one - "One cold
-       winter morning, it was a quiet night" says the same thing twice. */
-    const opener = variant.openers[Math.min(index, variant.openers.length - 1)];
-    if (!/^(it was|one |once|on a|then|soon|after|finally|at last|later|first|next)\b/i.test(body)) {
-      /* "I" is the one first word that must not be lowered when the opener
-         takes over the front of the sentence. */
-      if (!/^I\b/.test(body)) body = body.charAt(0).toLowerCase() + body.slice(1);
-      body = `${opener} ${body}`;
-    }
-
-    return `${body.replace(/[,\s]+$/, "")}, ${variant.tails[index % variant.tails.length]}${mark}`;
-  }).join(" ");
-}
-
 /* Marks a story box that has text below the fold, so the fade that says "there
    is more" only shows up when there is. */
 function markClipped(box) {
@@ -3137,59 +3051,10 @@ function markChangedWords(before, after, exact = false) {
   return out;
 }
 
-function renderAiStory() {
-  if (!els.reviewAiParagraph) return;
-  els.reviewAiParagraph.classList.remove("is-loading");
-  const original = getFinalParagraph();
-  const enriched = enrichStoryText(original, state.aiStoryVariant);
-  els.reviewAiParagraph.innerHTML = enriched
-    ? `<p class="is-fresh">${markChangedWords(original, enriched)}</p>`
-    : '<p class="story-lines-empty">The AI version appears once you have written your story.</p>';
-  markClipped(els.reviewAiParagraph);
-  markClipped(els.reviewParagraph);
-}
-
-/* A spinner in the middle of the box - the shape everyone already reads as
-   "wait", rather than something this screen invented. */
-const AI_LOADING_MARKUP = `
-  <div class="story-loading" role="status">
-    <span class="story-spinner" aria-hidden="true"></span>
-    <p class="story-loading-say">Magic is writing your story…</p>
-  </div>`;
-
-/* One full turn of the owl (36 frames at 64ms) plus a beat. Cutting the wait
-   short left the bird frozen mid-turn, which reads as a picture that failed to
-   load rather than a character at work. */
+/* How long the sentence Magic's owl works: one full turn (36 frames at 64ms)
+   plus a beat. Cutting the wait short left the bird frozen mid-turn, which
+   reads as a picture that failed to load rather than a character at work. */
 const MAGIC_WRITE_MS = 2400;
-
-/* Magic opens the second column the first time and rewrites it every time
-   after - the button keeps working, so a retelling they do not like is one more
-   press away. A beat of waiting first: instant would read as a canned list the
-   page had all along. */
-function runMagic() {
-  if (state.aiStoryBusy || state.storySubmitted || !getFinalParagraph()) return;
-  state.aiStoryBusy = true;
-  els.magicBtn.disabled = true;
-
-  if (!state.aiStoryShown) {
-    state.aiStoryShown = true;
-    els.aiStoryCol.hidden = false;
-    els.storyPanel.classList.add("is-split");
-  } else {
-    state.aiStoryVariant += 1;
-  }
-  els.magicBtn.classList.add("is-working");
-  els.reviewAiParagraph.classList.remove("is-clipped");
-  els.reviewAiParagraph.classList.add("is-loading");
-  els.reviewAiParagraph.innerHTML = AI_LOADING_MARKUP;
-
-  window.setTimeout(() => {
-    state.aiStoryBusy = false;
-    els.magicBtn.disabled = false;
-    els.magicBtn.classList.remove("is-working");
-    renderAiStory();
-  }, MAGIC_WRITE_MS);
-}
 
 /* Everything the child could still change goes quiet at once, so "Submitted" is
    not a label sitting next to buttons that still invite a change. */
@@ -3202,11 +3067,6 @@ function setReviewSubmitted(submitted) {
   els.submitStoryBtn.classList.toggle("is-done", submitted);
   els.submitStoryBtn.disabled = submitted;
   els.reviewEditBtn.disabled = submitted;
-  els.magicBtn.disabled = submitted || state.aiStoryBusy;
-  /* Magic steps aside once the story is in. Three buttons do not fit this
-     footer - the third pushes the row over the step pill in the middle - and a
-     dead button is the one worth losing. */
-  els.magicBtn.classList.toggle("is-away", submitted);
   /* The one live control left after submitting. Everything else goes quiet, so
      this is what carries the child on to the celebration. `hidden` alone loses
      to the button's own display rule, so the class does the hiding. */
@@ -3240,18 +3100,7 @@ function renderReview() {
     ? `<p>${escapeHtml(story)}</p>`
     : '<p class="story-lines-empty">Your story will appear here.</p>';
 
-  /* Back from Edit with different sentences: close the AI column and start over
-     rather than leaving last visit's retelling of a story that no longer exists. */
-  state.aiStoryShown = false;
-  state.aiStoryBusy = false;
-  state.aiStoryVariant = 0;
-  els.aiStoryCol.hidden = true;
-  els.storyPanel.classList.remove("is-split");
-  els.magicBtn.classList.remove("is-working");
-  els.reviewAiParagraph.classList.remove("is-clipped", "is-loading");
-  els.reviewAiParagraph.innerHTML = "";
   setReviewSubmitted(false);
-  els.magicBtn.disabled = !story;
   markClipped(els.reviewParagraph);
 }
 
@@ -3437,9 +3286,6 @@ function resetStory() {
   state.tellStory = null;
   state.scriptedShown = new Set();
   state.savedSentences = {};
-  state.aiStoryVariant = 0;
-  state.aiStoryShown = false;
-  state.aiStoryBusy = false;
   state.storySubmitted = false;
   state.presentationSceneIndex = 0;
   showScreen("welcome");
@@ -3542,7 +3388,7 @@ document.addEventListener("click", (event) => {
   }
 
   if (target.id === "tellMagicBtn") {
-    /* Tidies the sentence in place, behind the same owl the story Magic shows.
+    /* Tidies the sentence in place, behind the loading owl.
        The wait is a beat of theatre, not a request in flight - but a correction
        that lands the instant the button goes down reads as a glitch rather than
        as something the owl did. */
@@ -3599,8 +3445,6 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-
-  if (target.id === "magicBtn") { runMagic(); return; }
 
   if (target.id === "submitStoryBtn") {
     if (!storyIsComplete()) return;

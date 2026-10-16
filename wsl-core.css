@@ -1310,6 +1310,56 @@ ul { list-style: none; }
   box-shadow: none;
 }
 
+/* "AI-generated" on every picture the AI drew, wherever it is shown - the
+   maker, the storyboard, the writing sheet, the book, the slideshow and the
+   teacher's result page and card - so a generated picture can always be told
+   from one the lesson gave. It sits on the picture itself, top-left, so it
+   travels with the picture and keeps clear of the tags pinned top-right.
+   Smoked glass rather than solid violet: a tint dark enough to carry white
+   text over a pale sky, frosted and blurred so the picture shows through. A
+   clear white glass, like the cover chip, vanished over the snow - the white
+   text dropped to 1:1 contrast against it. The teacher's PDF draws the same
+   look; keep the two in step. */
+.ai-mark {
+  position: absolute;
+  top: var(--ai-mark-inset, 10px);
+  left: var(--ai-mark-inset, 10px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  padding: .3em .75em .3em .6em;
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)),
+    rgba(28, 16, 72, .36);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 0 0 1px rgba(255, 255, 255, .2),
+    0 2px 8px rgba(20, 10, 60, .18);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(15, 8, 40, .45);
+  font-family: var(--font-body);
+  font-size: var(--ai-mark-size, 12px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.ai-mark svg { flex: none; width: 1.1em; height: 1.1em; filter: drop-shadow(0 1px 1.5px rgba(15, 8, 40, .45)); }
+/* A size up where the picture is the subject of the whole screen. */
+.result-frame,
+.write-scene,
+.practice-scene,
+.present-art {
+  --ai-mark-size: clamp(12px, .95vw, 15px);
+  --ai-mark-inset: clamp(10px, 1vw, 16px);
+}
+
 /* Drag ghost */
 .drag-ghost {
   position: fixed;
@@ -2166,6 +2216,13 @@ ul { list-style: none; }
   height: min(100cqw, 100cqh);
   border-radius: var(--r-md);
   box-shadow: 0 10px 30px rgba(45, 30, 110, .28);
+}
+/* The frame here is wider than the square picture centred in it, so the frame's
+   own corner is empty panel. Pin the label to the picture's corner instead:
+   half the leftover width in from the left, half the leftover height down. */
+.ai-stage .result-frame.is-filled .ai-mark {
+  left: calc((100cqw - min(100cqw, 100cqh)) / 2 + var(--ai-mark-inset, 10px));
+  top: calc((100cqh - min(100cqw, 100cqh)) / 2 + var(--ai-mark-inset, 10px));
 }
 .ai-actions .btn [data-icon] { display: grid; place-items: center; flex: none; }
 .ai-actions .btn .ico { width: 34px; height: 34px; }
@@ -4152,8 +4209,18 @@ ul { list-style: none; }
   min-height: 0;
 }
 .final-scenes {
+  /* The pictures size themselves from this box, so it is a size container.
+     Its height is .final-layout's first row, so it is always definite. */
+  container-type: size;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three square pictures across the story box's full width: the first flush
+     with its left edge, the last flush with its right, the rest of the row
+     shared equally between them. Each picture used to sit at the start of its
+     own third of the row, so the slack piled up after every picture and the
+     row ended 20-44px short of the box below it. */
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  align-content: center;
   gap: var(--s-5);
   min-height: 0;
 }
@@ -4165,12 +4232,12 @@ ul { list-style: none; }
   display: grid;
   place-items: center;
   margin: 0;
-  /* Square mount for a square picture: with only a height the white surround
-     stayed the shape of the row and the picture sat in a letterbox. */
-  height: 100%;
-  width: auto;
+  /* Square, and as big as the row allows: the row's height, or a third of its
+     width less the gaps when the window is too narrow for that. Taken from the
+     container rather than from height: 100% capped by max-width - capped, that
+     kept the full height and came out taller than wide (444 x 457). */
+  width: min(100cqh, (100cqw - 2 * var(--s-5)) / 3);
   aspect-ratio: 1 / 1;
-  max-width: 100%;
   min-height: 0;
   padding: 8px;
   background: var(--surface);
@@ -4196,10 +4263,8 @@ ul { list-style: none; }
   gap: clamp(12px, 1.4vw, 20px);
   min-height: 0;
 }
-/* Both column labels share one rule, so the two halves are headed identically -
-   only the colour says which side is which. */
-.story-panel-title,
-.magic-tag {
+/* The story's column heading. */
+.story-panel-title {
   font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: 800;
@@ -4233,23 +4298,6 @@ ul { list-style: none; }
 }
 .story-lines-empty { color: var(--ink-3); }
 
-/* The bar belongs to the box it sits in, so it takes the card's blue rather than
-   the violet every other scroller on the app uses. */
-.story-col.is-ai .story-lines::-webkit-scrollbar-thumb {
-  background: #AFC0EC;
-  background-clip: padding-box;
-}
-.story-col.is-ai .story-lines::-webkit-scrollbar-thumb:hover {
-  background: #7E99DE;
-  background-clip: padding-box;
-}
-.story-col.is-ai .story-lines { scrollbar-color: #AFC0EC transparent; }
-
-/* Split: two boxes side by side. Equal halves on purpose - giving the AI the
-   wider one would say whose version counts. */
-.story-panel.is-split {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
 .story-col[hidden] { display: none; }
 .story-col {
   display: grid;
@@ -4262,21 +4310,7 @@ ul { list-style: none; }
   min-width: 0;
   min-height: 0;
 }
-/* Tone on tone with its own heading: the field is the MAGIC blue (#1A47B8) held
-   at the same hue and lightened, the way the violet card is a lightening of the
-   violet heading. A paler sky blue read as a different colour sitting under the
-   title rather than the same one. */
-.story-col.is-ai {
-  background: #E3EAFC;
-  border-color: #C7D2F2;
-  animation: aiColIn var(--dur-3, 320ms) var(--ease) both;
-}
-@keyframes aiColIn {
-  from { opacity: 0; transform: translateX(10px); }
-  to { opacity: 1; transform: none; }
-}
-/* The head row holds the title on both sides, so the two paragraphs start on
-   the same line whether or not a button sits beside one of them. */
+/* The head row holds the column's title above the paragraph. */
 .story-col-head {
   display: flex;
   align-items: center;
@@ -4287,26 +4321,9 @@ ul { list-style: none; }
 /* Hides a control that the markup also marks [hidden] - the button rules set
    display, which beats the attribute's own default styling. */
 .btn.is-away { display: none; }
-/* The AI half is labelled by the button that made it, not by a second heading -
-   the child reads "Magic" and knows which press this text came from. */
-.magic-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #1A47B8;
-}
-.magic-tag .ico { width: 20px; height: 20px; }
-
-/* Waiting on the AI: the wand turns while the button is out of action, so the
-   pause reads as work rather than a dead press. */
-.btn.is-working .ico { animation: magicSpin 700ms var(--ease) infinite; }
-@keyframes magicSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
 
 /* Submitted is a state, not an invitation - it gives up the gradient and the
-   lift, next to an Edit and a Magic that have gone quiet with it. It keeps full
+   lift, next to an Edit that has gone quiet with it. It keeps full
    opacity all the same: the one word telling them the story is in has to read. */
 .screen-foot .btn:disabled { opacity: .45; }
 /* Submitted keeps the button it was - the same violet, the same white tick -
@@ -4329,32 +4346,9 @@ ul { list-style: none; }
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
 
-/* Waiting for the AI. The box centres its one item instead of stacking from the
-   top, so the spinner sits in the middle of the space the story will fill. */
-.story-lines.is-loading {
-  align-content: center;
-  justify-items: center;
-}
-/* The wait has a face now: an owl who works while the child waits. Magic can
-   take a few seconds and a ring alone reads as "stuck" to a seven-year-old, so
-   the delivered 36-frame sheet runs as a sprite - 6 by 6, stepped, no video and
-   no JS tick. The sprite itself is defined once, near the picture loader. */
-.story-lines.is-loading {
-  /* While the owl is up, the box is a stage, not a scroller: left scrolling it
-     would park the bird above the visible edge and show only the caption. */
-  overflow: hidden;
-  place-content: center;
-}
-.story-loading {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 8px;
-  padding: 4px 0;
-}
-/* The wait has a face now: an owl who works while the child waits. A ring alone
+/* The wait has a face: an owl who works while the child waits. A ring alone
    reads as "stuck" to a seven-year-old, so the delivered 36-frame sheet runs as
-   a sprite - 6 by 6, stepped, no video and no JS tick. Magic's retelling uses
+   a sprite - 6 by 6, stepped, no video and no JS tick. The sentence Magic uses
    it; making a picture keeps its ring, which sits inside the picture frame the
    drawing is about to fill. */
 .story-spinner {
@@ -4381,20 +4375,14 @@ ul { list-style: none; }
   from { background-position-y: 0%; }
   to   { background-position-y: 120%; }
 }
-.story-loading-say {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  text-align: center;
-  color: #3A5FBF;
-}
-
-/* A new retelling should look new: it arrives on a short rise - enough to
-   notice, not enough to wait for. */
-.story-lines p.is-fresh { animation: aiStoryIn var(--dur-2) var(--ease) both; }
-@keyframes aiStoryIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+/* The owl and the words it changed sit centred in the sentence box while the
+   sentence Magic works. */
+.story-loading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 4px 0;
 }
 /* The words Magic changed, marked the way a highlighter marks paper: one flat
    translucent yellow laid over the text, nothing else. No gradient, no shadow,
@@ -4412,9 +4400,6 @@ ul { list-style: none; }
    still frame reads as a failed image rather than a pause. It breathes instead
    of flapping when motion is turned down. */
 @media (prefers-reduced-motion: reduce) {
-  .story-lines p.is-fresh,
-  .story-col.is-ai,
-  .btn.is-working .ico { animation: none; }
   .story-spinner { animation: storyPulse 1.4s ease-in-out infinite; }
   @keyframes storyPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 }
@@ -4430,12 +4415,6 @@ ul { list-style: none; }
   .write-slots { gap: 10px; }
   .write-slot { padding: 9px 14px; }
   .write-slot-box { padding: 7px 12px; }
-
-  /* The two stories stay side by side at every width - stacked, the child
-     scrolls between them instead of comparing them, which is the whole job of
-     the screen. Only the gap and the padding narrow. */
-  .story-panel.is-split { gap: 12px; }
-  .story-panel.is-split .story-col { padding: 14px 16px; }
 }
 @media (max-height: 820px) {
   .write-slot-text { -webkit-line-clamp: 2; }
