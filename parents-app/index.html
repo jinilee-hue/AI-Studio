@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>POLY Life Story Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="app.css?v=15">
+</head>
+<body>
+  <!-- Review chrome: jumps straight to each screen of the plan (APP-01–04).
+       Hidden on a real phone and inside the board's frames. -->
+  <nav class="review-bar" aria-label="화면 바로가기">
+    <a class="review-chip" href="#app-01" data-for="app-01"><b>APP-01</b>과목 선택</a>
+    <a class="review-chip" href="#app-02" data-for="app-02"><b>APP-02</b>Lesson 목록</a>
+    <a class="review-chip" href="#app-03/1" data-for="app-03"><b>APP-03</b>Story 뷰어</a>
+    <a class="review-chip" href="#app-04/1" data-for="app-04"><b>APP-04</b>발표 영상</a>
+    <a class="review-chip is-board" href="board.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="15" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.6"/></svg>
+      한눈에 보기
+    </a>
+  </nav>
+
+  <div class="device-fit">
+    <div class="device">
+      <div class="app" id="app">
+        <div class="statusbar" aria-hidden="true">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons">
+            <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+            <svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4C5.2.4 2.7 1.5.8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.7 6.7 0 0 0 8 4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg>
+            <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" opacity=".45"/></svg>
+          </span>
+        </div>
+
+        <!-- APP-01 · 과목 선택 — POLY Life > POND 탭 -->
+        <section class="screen" id="app-01" data-screen="app-01" aria-label="POLY Life POND">
+          <header class="appbar">
+            <button class="appbar-btn is-left" type="button" data-action="exit" aria-label="뒤로">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+            </button>
+            <h1 class="appbar-title">POLY Life</h1>
+          </header>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" type="button" aria-selected="false" data-action="other-tab">출석</button>
+            <button class="tab" role="tab" type="button" aria-selected="false" data-action="other-tab">시간표/숙제</button>
+            <button class="tab is-active" role="tab" type="button" aria-selected="true">POND</button>
+            <button class="tab" role="tab" type="button" aria-selected="false" data-action="other-tab">e-POLY</button>
+          </div>
+          <div class="screen-scroll">
+            <div class="student-band">
+              <p class="student-campus" data-bind="campus"></p>
+              <p class="student-name" data-bind="name"></p>
+              <p class="student-class" data-bind="classLine"></p>
+            </div>
+            <div class="filters">
+              <label class="select">
+                <span class="visually-hidden">학기</span>
+                <select id="semesterSelect"></select>
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>
+              </label>
+              <label class="select">
+                <span class="visually-hidden">반</span>
+                <select id="classSelect"></select>
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>
+              </label>
+            </div>
+            <ul class="subject-list">
+              <li>
+                <a class="subject" href="#app-02">
+                  <span class="subject-icon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M31.4 9H2.6C2.26863 9 2 9.26863 2 9.6V30.4C2 30.7314 2.26863 31 2.6 31H31.4C31.7314 31 32 30.7314 32 30.4V9.6C32 9.26863 31.7314 9 31.4 9Z" fill="white"/><path d="M18.6 9H32V31H18.6V9Z" fill="#F3F3EF"/><path d="M18.6 31H28L18.6 18.9V31Z" fill="white"/><path d="M18.6 9H17V31H18.6V9Z" fill="#E6E9EA"/><path d="M2.6 9H31.4C31.7314 9 32 9.26863 32 9.6V30.4C32 30.7314 31.7314 31 31.4 31H2.6C2.26863 31 2 30.7314 2 30.4V9.6C2 9.26863 2.26863 9 2.6 9Z" stroke-width="1.4" stroke="#464B4F"/><path d="M14.5 12.5H5V20H14.5V12.5Z" fill="#5ACCB5"/><path d="M5 20V17.6C7.09 16.1 9.28 15.95 11.46 17.5C12.6 18.03 13.55 18.25 14.5 17.6V20H5Z" fill="#45B39D"/><path d="M12.03 16.33C12.8198 16.33 13.46 15.6898 13.46 14.9C13.46 14.1102 12.8198 13.47 12.03 13.47C11.2402 13.47 10.6 14.1102 10.6 14.9C10.6 15.6898 11.2402 16.33 12.03 16.33Z" fill="#FFAF2A"/><path d="M14.5 22.4H5V24H14.5V22.4Z" fill="#E6E9EA"/><path d="M10 25H5V26.6H10V25Z" fill="#E6E9EA"/><path d="M17.4 8V14.6L18.65 13.45L19.9 14.6V8H17.4Z" fill="#FFAF2A"/><path d="M23.2 31.2L33.6 20.8" stroke-width="2.8" stroke-linecap="round" stroke="#464B4F"/><path d="M31.3 23.1L32.5 21.9" stroke-width="1.3" stroke="white"/><path d="M32.9992 16.8248C32.968 15.9427 34.0117 15.4557 34.6677 16.0463L35.2465 16.5675C35.515 16.8092 35.8929 16.8873 36.2351 16.7719L37.0274 16.5048C37.8329 16.2332 38.5885 17.0267 38.2777 17.818L37.9316 18.6991C37.8061 19.0186 37.8533 19.3802 38.0566 19.6568L38.5962 20.3912C39.1117 21.0926 38.547 22.0721 37.6817 21.9774L36.9547 21.8979C36.5839 21.8574 36.2214 22.0265 36.0143 22.3367L35.6082 22.9449C35.1248 23.6688 34.0115 23.4723 33.8051 22.6267L33.589 21.7414C33.5076 21.4079 33.2608 21.1394 32.9353 21.0303L32.0377 20.7295C31.2317 20.4593 31.109 19.3705 31.8346 18.9277L32.5483 18.4922C32.8566 18.304 33.0395 17.9642 33.0268 17.6032L32.9992 16.8248Z" fill="#FFAF2A"/><path d="M38.2 24.8C38.2 26 38.8 26.6 40 26.6C38.8 26.6 38.2 27.2 38.2 28.4C38.2 27.2 37.6 26.6 36.4 26.6C37.6 26.6 38.2 26 38.2 24.8Z" fill="#FFAF2A"/><path d="M37.6 8.7C37.6 9.83333 38.1667 10.4 39.3 10.4C38.1667 10.4 37.6 10.9667 37.6 12.1C37.6 10.9667 37.0333 10.4 35.9 10.4C37.0333 10.4 37.6 9.83333 37.6 8.7Z" fill="#5ACCB5"/></svg></span>
+                  <span class="subject-copy"><span class="subject-name">Story Studio</span></span>
+                  <svg class="ico subject-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <footer class="pond-notice">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/><path d="M5 4.4v2.6M5 2.9v.1"/></svg>
+            <p>스마트 러닝 시스템 DTTT에 대한 학습현황을 확인할 수 있는 메뉴로, 레벨별 학습 커리큘럼에 따라 본 데이터가 조회되지 않을 수 있습니다.</p>
+          </footer>
+        </section>
+
+        <!-- APP-02 · Lesson 목록 -->
+        <section class="screen" id="app-02" data-screen="app-02" aria-label="Story Studio Lesson 목록" hidden>
+          <header class="appbar">
+            <button class="appbar-btn is-left" type="button" data-action="back" data-fallback="#app-01" aria-label="뒤로">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+            </button>
+            <h1 class="appbar-title">POLY Life</h1>
+          </header>
+          <div class="screen-scroll">
+            <div class="subject-band">
+              <p class="subject-band-title">Story Studio</p>
+            </div>
+            <ul class="lesson-list" id="lessonList"></ul>
+            <div class="lesson-empty" id="lessonEmpty" hidden>
+              <img class="lesson-empty-art" src="assets/not-found.png" alt="Not Found">
+            </div>
+          </div>
+        </section>
+
+        <!-- APP-03 · Story 뷰어 -->
+        <section class="screen is-modal" id="app-03" data-screen="app-03" aria-label="Story 뷰어" hidden>
+          <header class="appbar">
+            <h1 class="appbar-title" id="viewerTitle">Lesson 1</h1>
+            <button class="appbar-btn is-right" type="button" data-action="back" data-fallback="#app-02" aria-label="닫기">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+          <div class="book" id="book">
+            <div class="book-track" id="bookTrack"></div>
+          </div>
+          <footer class="pager">
+            <button class="pager-btn" type="button" id="prevScene" aria-label="이전 장면">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            </button>
+            <p class="pager-count" id="sceneCount" aria-live="polite">1 / 3</p>
+            <button class="pager-btn" type="button" id="nextScene" aria-label="다음 장면">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+            </button>
+          </footer>
+        </section>
+
+        <!-- APP-04 · 발표 영상 뷰어 — the existing Portfolio full-screen player
+             (Zeplin: SUB_PL_In Class_English_Portfolio_MP4), one video, no counter. -->
+        <section class="screen is-modal is-player" id="app-04" data-screen="app-04" aria-label="발표 영상" hidden>
+          <button class="player-close" type="button" data-action="back" data-fallback="#app-02" aria-label="닫기">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <div class="player">
+            <div class="player-stage">
+            <button class="player-video" type="button" id="playerVideo" aria-label="재생">
+              <img id="playerPoster" src="assets/video-poster.jpg" alt="">
+            </button>
+            <div class="player-controls">
+            <div class="player-bar">
+              <div class="player-track" id="playerTrack" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0" tabindex="0">
+                <span class="player-fill" id="playerFill"></span>
+                <span class="player-knob" id="playerKnob"></span>
+              </div>
+              <div class="player-time"><span id="playerNow">0:00</span><span id="playerDur">0:48</span></div>
+            </div>
+            <button class="player-play" type="button" id="playerPlay" aria-label="재생">
+              <svg class="ico is-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.6.6 0 0 0 .9.5l9.6-6.2a.6.6 0 0 0 0-1L9.4 5.3a.6.6 0 0 0-.9.5Z"/></svg>
+              <svg class="ico is-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
+              <svg class="ico is-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M6.6 3.6v3.6h3.6"/></svg>
+            </button>
+            </div>
+            </div>
+          </div>
+          <p class="player-caption"><span id="playerLesson">Lesson 1</span><span>발표 영상</span></p>
+          <button class="player-download" type="button" data-action="download" aria-label="다운로드">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4.4 7 8 10.6 11.6 7M1.5 11.5v3h13v-3"/></svg>
+          </button>
+        </section>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=15"></script>
+</body>
+</html>

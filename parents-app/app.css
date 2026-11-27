@@ -1,0 +1,415 @@
+/* POLY Life > POND > Story Studio — parents app prototype.
+   App chrome follows the shipped POLY Life screens (white bar, blue tab
+   underline, grey student band); the Story viewer borrows Story Studio's
+   paper-and-ink storybook look. */
+
+:root {
+  /* POLY Life — sampled from the POLY Parents App Zeplin
+     (SUB_PL_학습현황_과목_Debate 추가, the current POND tab). */
+  --life-blue:       #3B7BF6;
+  --life-blue-deep:  #2F6FE0;
+  --life-blue-soft:  #EBF2FE;
+  --life-blue-line:  #CFE0FD;
+  --ink:             #1A1A1A;
+  --ink-2:           #6E6E6F;
+  --ink-3:           #A7A8AB;
+  --line:            #DADADA;
+  --line-soft:       #E9EBF0;
+  --band:            #F0F2F7;
+  --surface:         #FFFFFF;
+  --select-line:     #2C2C2C;
+  --chev:            #656565;
+  --notice-bg:       #F6F6F6;
+  --notice-ink:      #8A8A8A;
+  --notice-icon:     #5082AF;
+
+  /* Story Studio storybook */
+  --story-ink:       #1D1B3C;
+  --story-desk:      #EEF1F7;
+  --paper:           #FFFFFF;
+  --paper-edge:      #E3E1EE;
+  --spine-shade:     rgba(29, 27, 60, .07);
+  --sheet-shadow:    0 1px 2px rgba(29, 27, 60, .10), 0 12px 28px -10px rgba(29, 27, 60, .28);
+  --ai-gold:         #F5B428;
+  --ai-glass:        rgba(28, 16, 72, .46);
+  --on-dark:         #FFFFFF;
+
+  /* Player */
+  --player-bg:       #000000;
+  --player-dim:      rgba(255, 255, 255, .62);
+  --player-rail:     #444444;
+  --player-ring:     #757575;
+
+  /* Review stage */
+  --stage:           #E6E9F0;
+  --stage-ink:       #3B4150;
+  --device:          #15161A;
+  --scrim-toast:     rgba(26, 26, 26, .86);
+
+  --font-ui: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+
+  --appbar-h: 51px;
+  --tabs-h: 47px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--stage);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+p, h1, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ───────── Review stage ───────── */
+.review-bar {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  padding: 18px 16px 0;
+}
+.review-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 14px;
+  border-radius: 999px; background: var(--surface);
+  color: var(--stage-ink); font-size: 13.5px;
+  box-shadow: 0 1px 2px rgba(20, 24, 40, .08);
+  transition: background .15s, color .15s;
+}
+.review-chip b { font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--life-blue); }
+.review-chip.is-current { background: var(--life-blue); color: var(--on-dark); }
+.review-chip.is-current b { color: var(--on-dark); }
+.review-chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.review-chip.is-board { background: transparent; box-shadow: inset 0 0 0 1px rgba(59, 65, 80, .22); }
+
+.device-fit { display: flex; justify-content: center; padding: 18px 16px 28px; }
+/* 360×780: the shipped POLY Life screens are drawn on a 360dp-wide canvas,
+   so every size below compares 1:1 with them. */
+.device {
+  width: 384px; height: 804px; flex: 0 0 auto;
+  padding: 12px; border-radius: 58px; background: var(--device);
+  box-shadow: 0 30px 60px -24px rgba(20, 24, 40, .45);
+  transform-origin: top center;
+}
+.app {
+  position: relative; width: 360px; height: 780px;
+  overflow: hidden; border-radius: 46px; background: var(--surface);
+  isolation: isolate;
+}
+
+/* Inside the board's frames: the screen alone, no bezel. */
+.is-embed body { background: var(--surface); }
+.is-embed .review-bar { display: none; }
+.is-embed .device-fit { padding: 0; }
+.is-embed .device { padding: 0; border-radius: 0; background: none; box-shadow: none; width: 360px; height: 780px; }
+.is-embed .app { border-radius: 0; }
+
+.statusbar {
+  position: absolute; inset: 0 0 auto; z-index: 30; height: 47px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 30px 0 40px; pointer-events: none;
+  font: 600 16px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink);
+  transition: color .2s;
+}
+.statusbar-icons { display: flex; align-items: center; gap: 6px; }
+.statusbar-icons svg { height: 12px; width: auto; fill: currentColor; }
+.app.is-dark-status .statusbar { color: var(--on-dark); }
+
+/* ───────── Screens ───────── */
+.screen {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column;
+  padding-top: 47px; background: var(--surface);
+}
+.screen[hidden] { display: none; }
+.screen.is-top { z-index: 3; }
+.screen-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.appbar {
+  position: relative; flex: 0 0 auto; height: var(--appbar-h);
+  display: grid; place-items: center;
+  border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.appbar-title { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.appbar-btn {
+  position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px;
+  display: grid; place-items: center; color: var(--ink);
+}
+.appbar-btn.is-left { left: 0; }
+.appbar-btn.is-right { right: 0; }
+.appbar-btn .ico { width: 28px; height: 28px; stroke-width: 1.4; }
+
+/* Tabs — as shipped: four equal tabs edge to edge (90 each at 360), one
+   weight, blue label + 2px underline across the whole live tab. */
+.tabs { flex: 0 0 auto; display: flex; height: var(--tabs-h); padding: 0; border-bottom: 1px solid var(--line); }
+.tab { position: relative; flex: 1; font-size: 15px; font-weight: 500; color: var(--ink); letter-spacing: -.03em; white-space: nowrap; }
+.tab.is-active { color: var(--life-blue); font-weight: 500; }
+.tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--life-blue); }
+
+/* Student band */
+.student-band { padding: 16px 16px 18px; background: var(--band); text-align: center; }
+.student-campus { font-size: 13.5px; line-height: 19px; color: var(--ink); }
+.student-name { margin-top: 2px; font-size: 16.5px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; }
+.student-class { margin-top: 4px; font-size: 11.5px; line-height: 16px; color: var(--ink-2); }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 16px 0; }
+.select { position: relative; display: block; }
+.select select {
+  width: 100%; height: 40px; padding: 0 30px 0 2px;
+  appearance: none; -webkit-appearance: none;
+  border: 0; border-bottom: 1px solid var(--select-line); border-radius: 0; background: transparent;
+  font: 400 15px var(--font-ui); color: var(--ink); cursor: pointer;
+}
+.select select:focus-visible { outline: none; border-bottom-color: var(--life-blue); }
+.select .ico { position: absolute; right: -2px; top: 9px; width: 22px; height: 22px; color: var(--ink); stroke-width: 1.5; pointer-events: none; }
+
+/* Subject cards — as shipped (DEBATE / ENGLISH): 328×90 white cards with a
+   1px rule, a bare 40px illustration, the subject name in capitals; the
+   first card 26px under the selects' rule. */
+.subject-list { padding: 26px 16px 16px; display: grid; gap: 8px; }
+.subject {
+  display: flex; align-items: center; gap: 17px;
+  min-height: 90px; padding: 0 12px 0 24px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  transition: background .15s, border-color .15s;
+}
+.subject:active { background: var(--band); }
+.subject-icon {
+  flex: 0 0 auto; width: 40px; height: 40px;
+  display: grid; place-items: center; overflow: hidden;
+}
+.subject-icon svg { width: 40px; height: 40px; display: block; }
+.subject-copy { flex: 1; min-width: 0; }
+.subject-name { display: block; font-size: 20px; line-height: 28px; font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+.subject-chev { flex: 0 0 auto; color: var(--chev); width: 30px; height: 30px; stroke-width: 1.3; }
+
+/* The fixed notice at the foot of the POND tab, as shipped (copy verbatim). */
+.pond-notice {
+  flex: 0 0 auto; display: flex; gap: 5px; align-items: flex-start;
+  min-height: 60px; padding: 16px 16px 14px;
+  background: var(--notice-bg); color: var(--notice-ink);
+  font-size: 9.5px; line-height: 15px; letter-spacing: -.02em;
+}
+.pond-notice svg { flex: 0 0 auto; width: 9px; height: 9px; margin-top: 3px; fill: none; stroke: var(--notice-icon); stroke-width: 1.6; }
+
+/* ───────── APP-02 · Lesson list ───────── */
+/* As shipped on the subject detail screen (Zeplin SUB_PL_In Class_English
+   2 depth): a 50px band holding the subject name alone, 18px/500, centred.
+   The shipped band takes the subject's colour; Story Studio has none, so
+   it sits on the student-band grey the plan's mock uses. */
+.subject-band { display: grid; place-items: center; height: 50px; padding: 0 16px; background: var(--band); }
+.subject-band-title { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; }
+
+.lesson-list { padding: 6px 16px 24px; }
+.lesson-row { position: relative; border-bottom: 1px solid var(--line-soft); }
+.lesson-row:last-child { border-bottom: 0; }
+.lesson-open {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 12px 2px; text-align: left;
+}
+.lesson-open:active .lesson-thumb { filter: brightness(.94); }
+.lesson-thumb {
+  position: relative; flex: 0 0 auto; width: 72px; height: 72px;
+  border-radius: 10px; overflow: hidden; background: var(--band);
+}
+.lesson-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lesson-name { flex: 1; font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+.lesson-row.has-video .lesson-name { padding-right: 88px; }
+.lesson-chev { flex: 0 0 auto; display: grid; color: var(--ink-3); }
+.lesson-chev .ico { width: 22px; height: 22px; }
+.lesson-video {
+  position: absolute; z-index: 1; top: 50%; right: 32px; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 11px 0 8px; border-radius: 999px;
+  background: var(--life-blue-soft); color: var(--life-blue-deep);
+  font-size: 12.5px; font-weight: 500; letter-spacing: -.02em;
+}
+.lesson-video .ico { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.lesson-video:active { background: var(--life-blue-line); }
+
+/* Empty: the shipped "Not Found" character (107×170 at 360), as on the
+   subject screens' no-data states. */
+.lesson-empty { padding: 72px 24px; }
+.lesson-empty-art { display: block; width: 112px; height: auto; margin: 0 auto; }
+.lesson-empty[hidden] { display: none; }
+
+/* AI mark. In the service it is baked into the saved picture by the
+   content (top-right star, bottom-right one-line note); here it is drawn
+   over the sample pictures so the screens show where it sits. */
+.ai-star {
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--paper); box-shadow: 0 1px 4px rgba(29, 27, 60, .25);
+}
+.ai-star svg { width: 16px; height: 16px; fill: var(--ai-gold); }
+.lesson-thumb .ai-star { top: 4px; right: 4px; width: 18px; height: 18px; }
+.lesson-thumb .ai-star svg { width: 11px; height: 11px; }
+.ai-note {
+  position: absolute; right: 8px; bottom: 8px; z-index: 1;
+  padding: 3px 8px 3px 7px; border-radius: 6px;
+  background: var(--ai-glass);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+  color: var(--on-dark); font: 600 10.5px/1.3 var(--font-ui); letter-spacing: .01em;
+}
+
+/* ───────── APP-03 · Story viewer ───────── */
+#app-03 .book, #app-03 .pager { background: var(--story-desk); }
+.book {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
+  container-type: size; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.book-track { display: flex; height: 100%; will-change: transform; }
+.book-track.is-settling { transition: transform .38s var(--ease-out); }
+.book-page {
+  /* Square picture sized from whichever of width or height runs out first
+     (keeping room for at least three lines); the page then runs to the foot
+     of the book and the story takes all the height under the picture, so a
+     long sentence shows as many lines as the screen allows before it
+     scrolls, and every page of a story is the same size. */
+  --text-lines: 3;
+  --text-lh: 28px;
+  --text-block: calc(var(--text-lines) * var(--text-lh) + 18px + 8px);
+  --art: min(calc(100cqw - 40px - 24px), calc(100cqh - 36px - 24px - var(--text-block)));
+  flex: 0 0 100%; height: 100%;
+  display: flex; justify-content: center; align-items: stretch; padding: 16px 20px 20px;
+}
+.sheet-wrap { position: relative; isolation: isolate; }
+.sheet {
+  position: relative; z-index: 1; width: calc(var(--art) + 24px); height: 100%;
+  display: flex; flex-direction: column;
+  padding: 12px; border-radius: 18px;
+  background: var(--paper); box-shadow: var(--sheet-shadow);
+}
+/* Gutter: the page darkens slightly toward the binding on the left. */
+.sheet::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 16px; z-index: 2;
+  border-radius: 18px 0 0 18px; pointer-events: none;
+  background: linear-gradient(90deg, var(--spine-shade), transparent);
+}
+/* Pages still to read, stacked under the right fore-edge. */
+.sheet-edge {
+  position: absolute; right: 0; width: 60px; z-index: -1;
+  border-radius: 0 18px 18px 0; background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper-edge), 0 6px 14px -8px rgba(29, 27, 60, .3);
+}
+.scene-art { position: relative; flex: 0 0 auto; width: var(--art); aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--band); }
+.scene-art img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.scene-text {
+  flex: 1 1 auto; min-height: calc(var(--text-lines) * var(--text-lh));
+  margin-top: 18px; margin-bottom: 8px; padding: 0 6px;
+  overflow-y: auto; overscroll-behavior: contain;
+  font: 700 19px/var(--text-lh) var(--font-ui); color: var(--story-ink);
+  text-align: left; letter-spacing: .005em; word-break: normal;
+  scrollbar-width: thin;
+}
+/* A sentence longer than three lines scrolls inside its own area; the fade
+   says there is more below. */
+.scene-text.is-scrollable:not(.at-end) {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+}
+
+.pager {
+  flex: 0 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+  padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
+}
+.pager-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); color: var(--life-blue);
+  box-shadow: 0 1px 2px rgba(29, 27, 60, .08), 0 4px 12px -4px rgba(29, 27, 60, .18);
+  transition: opacity .2s, transform .12s;
+}
+.pager-btn .ico { stroke-width: 2.2; }
+.pager-btn:active:not(:disabled) { transform: translateY(1px); }
+.pager-btn:disabled { opacity: .38; cursor: default; }
+.pager-count { text-align: center; font-size: 15px; font-weight: 500; color: var(--story-ink); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.pager-count span { color: var(--ink-3); font-weight: 400; }
+
+/* ───────── APP-04 · Player ─────────
+   The existing Portfolio player, measured at 360×640: the video 15px in
+   from each side at 3:2, centred on the screen; the controls hang under it
+   (track 29px below, 4px #444 rail, 21px knob); caption bottom-left,
+   download bottom-right, both 15–16px from the edges. */
+.is-player { background: var(--player-bg); color: var(--on-dark); }
+.player-close {
+  position: absolute; top: 48px; left: 1px; z-index: 2;
+  width: 44px; height: 44px; display: grid; place-items: center; color: var(--on-dark);
+}
+.player-close .ico { width: 24px; height: 24px; stroke-width: 2; }
+.player { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 15px; }
+.player-stage { position: relative; }
+.player-video { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; background: var(--player-bg); }
+.player-video img { width: 100%; height: 100%; object-fit: cover; transform-origin: 40% 45%; }
+.is-playing .player-video img { animation: sim-play 20s linear infinite alternate; }
+@keyframes sim-play { from { transform: scale(1); } to { transform: scale(1.06) translateX(-1%); } }
+.player-controls { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; }
+.player-bar { padding-top: 19px; }
+.player-track { position: relative; height: 24px; cursor: pointer; touch-action: none; }
+.player-track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 4px; background: var(--player-rail); }
+.player-fill { position: absolute; left: 0; top: 10px; height: 4px; width: 0; background: var(--life-blue); }
+.player-knob {
+  position: absolute; top: 1.5px; left: 0; width: 21px; height: 21px; margin-left: -10.5px;
+  border-radius: 50%; background: var(--on-dark); border: 5.5px solid var(--life-blue);
+}
+.player-time { display: flex; justify-content: space-between; margin-top: 1px; font-size: 11px; line-height: 16px; color: var(--player-dim); font-variant-numeric: tabular-nums; }
+.player-play {
+  align-self: center; margin-top: 11px; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--on-dark);
+  box-shadow: inset 0 0 0 1.5px var(--player-ring);
+}
+.player-play .ico { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+.player-caption {
+  position: absolute; left: 16px; bottom: calc(13px + env(safe-area-inset-bottom)); z-index: 2;
+  display: flex; flex-direction: column;
+  font-size: 13.5px; line-height: 17px; color: var(--on-dark);
+}
+.player-download {
+  position: absolute; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 2;
+  width: 30px; height: 30px; display: grid; place-items: center; color: var(--on-dark);
+}
+.player-download svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.player-play .is-replay { fill: none; stroke: currentColor; stroke-width: 2; }
+.player-play .is-pause, .player-play .is-replay { display: none; }
+.is-playing .player-play .is-play { display: none; }
+.is-playing .player-play .is-pause { display: block; }
+.is-ended .player-play .is-play { display: none; }
+.is-ended .player-play .is-replay { display: block; }
+
+/* ───────── Toast ───────── */
+.toast {
+  position: absolute; left: 50%; bottom: 40px; z-index: 40;
+  max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 999px;
+  background: var(--scrim-toast); color: var(--on-dark); font-size: 13.5px; white-space: nowrap;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* On a real phone the app is the page: no bezel, no drawn status bar.
+   Kept last so it beats the base rules; the board's 390px frames are
+   excluded so they keep the drawn status bar. */
+@media (max-width: 500px) {
+  html:not(.is-embed) body { background: var(--surface); }
+  html:not(.is-embed) .review-bar { display: none; }
+  html:not(.is-embed) .device-fit { padding: 0; }
+  html:not(.is-embed) .device { width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none !important; margin: 0 !important; }
+  html:not(.is-embed) .app { width: 100%; height: 100%; border-radius: 0; }
+  html:not(.is-embed) .statusbar { display: none; }
+  html:not(.is-embed) .screen { padding-top: env(safe-area-inset-top); }
+  html:not(.is-embed) .player-close { top: calc(env(safe-area-inset-top) + 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-track.is-settling { transition: none; }
+  .is-playing .player-video img { animation: none; }
+}

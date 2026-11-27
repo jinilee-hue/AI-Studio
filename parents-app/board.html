@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story Studio 학부모앱 화면</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --stage: #E6E9F0;
+      --ink: #1A1A1A;
+      --ink-2: #5B6170;
+      --blue: #4386F7;
+      --card: #FFFFFF;
+      --device: #15161A;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--stage); color: var(--ink); font: 400 14px/1.5 "Noto Sans KR", sans-serif; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1640px; margin: 0 auto; padding: 22px 24px 4px; }
+    .top h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+    .top h1 small { margin-left: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+    .top a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 13.5px; box-shadow: 0 1px 2px rgba(20,24,40,.08); }
+    .top a svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1640px; margin: 0 auto; padding: 16px 24px 32px; }
+    figure { margin: 0; min-width: 0; }
+    figcaption { margin-bottom: 10px; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
+    figcaption b { margin-right: 6px; color: var(--blue); font-size: 12.5px; letter-spacing: .02em; }
+    .phone { position: relative; width: 100%; aspect-ratio: 384 / 804; border-radius: 15% / 7.2%; background: var(--device); box-shadow: 0 24px 44px -22px rgba(20,24,40,.5); overflow: hidden; }
+    .phone-screen { position: absolute; inset: 1.49% 3.125%; border-radius: 12.8% / 5.9%; overflow: hidden; background: #fff; }
+    .phone iframe { position: absolute; left: 0; top: 0; width: 360px; height: 780px; border: 0; transform-origin: 0 0; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .top { padding: 16px 16px 0; flex-wrap: wrap; } .grid { padding: 12px 16px 24px; gap: 16px; } }
+    @page { size: A4 landscape; margin: 10mm; }
+    /* A4 landscape, 10mm margins = 1047px of width: four 251px phones.
+       Fixed sizes so the frames' scale is known without measuring. */
+    @media print {
+      body { background: #fff; }
+      .top a { display: none; }
+      .top, .grid { max-width: none; padding-left: 0; padding-right: 0; }
+      .grid { grid-template-columns: repeat(4, 251px); gap: 14px; justify-content: center; }
+      .phone { width: 251px; box-shadow: none; }
+      .phone iframe { transform: scale(.6536) !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>POLY Life › POND › Story Studio<small>학부모앱 APP-01–04</small></h1>
+    <a href="index.html#app-01">
+      <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+      프로토타입으로 보기
+    </a>
+  </header>
+  <main class="grid">
+    <figure>
+      <figcaption><b>APP-01</b>과목 선택</figcaption>
+      <div class="phone"><div class="phone-screen"><iframe src="index.html?embed=1#app-01" title="APP-01 과목 선택" loading="eager"></iframe></div></div>
+    </figure>
+    <figure>
+      <figcaption><b>APP-02</b>Lesson 목록</figcaption>
+      <div class="phone"><div class="phone-screen"><iframe src="index.html?embed=1#app-02" title="APP-02 Lesson 목록" loading="eager"></iframe></div></div>
+    </figure>
+    <figure>
+      <figcaption><b>APP-03</b>Story 뷰어</figcaption>
+      <div class="phone"><div class="phone-screen"><iframe src="index.html?embed=1#app-03/1/1" title="APP-03 Story 뷰어" loading="eager"></iframe></div></div>
+    </figure>
+    <figure>
+      <figcaption><b>APP-04</b>발표 영상 뷰어</figcaption>
+      <div class="phone"><div class="phone-screen"><iframe src="index.html?embed=1#app-04/1" title="APP-04 발표 영상 뷰어" loading="eager"></iframe></div></div>
+    </figure>
+  </main>
+  <script>
+    /* Each frame renders the real 360×780 screen and is scaled to its slot. */
+    function fitFrames() {
+      document.querySelectorAll(".phone-screen").forEach((box) => {
+        const f = box.querySelector("iframe");
+        f.style.transform = `scale(${box.clientWidth / 360}, ${box.clientHeight / 780})`;
+      });
+    }
+    addEventListener("resize", fitFrames);
+    addEventListener("beforeprint", fitFrames);
+    addEventListener("afterprint", fitFrames);
+    fitFrames();
+  </script>
+</body>
+</html>
